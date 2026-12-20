@@ -1,118 +1,193 @@
 # SAP Metadata Mapper
 
-Generative AI Academy · Week 2
+**Generative AI Academy · Week 2 · Retrieval-augmented generation**
 
-Translate technical SAP identifiers into business definitions or search in reverse. For example, **MARA-MATNR** identifies a material, **safety stock** maps to **MARC.EISBE**, and **NETWR** has different meanings at sales header, sales item and purchasing item level.
+An analyst asks for “safety stock.” A developer needs the precise field to use in a report. SAP Metadata Mapper connects the two with **[MARC.EISBE]**, its definition, data type and source record. It also translates a technical identifier back into business language.
 
-The [synthetic dictionary](data/metadata.csv) has 100 mappings across ten tables in MM, SD and FI. Each mapping includes a business name, definition, module, entity, illustrative type and fictional example. This teaching dataset is independent of live SAP systems. Check your own SAP release and configuration before using it for production work.
+[Project summary for Google Docs](docs/Week-2-Summary.docx) · [Five-minute demo](docs/demo-script.md) · [Hosted benchmark](docs/hosted-benchmark.json) · [Screenshot guide](docs/screenshots/README.md)
 
-## Update and run on Windows
+![Local Metadata Assistant showing the four example questions and the retrieval settings](docs/screenshots/01-metadata-assistant.png)
 
-Stop the existing Streamlit process with Ctrl+C. Open PowerShell in the existing repository root. These commands assume an existing Python environment in `.venv` or Python 3.12 available via the Windows launcher. They leave your existing `.env` intact. Each guard stops execution after a failed step.
+## The business problem
 
-```powershell
-$branch = "feature/week2-catalog-assistant"
-git fetch origin
-if ($LASTEXITCODE) { throw "Fetch failed" }
-git switch $branch
-if ($LASTEXITCODE) { throw "Branch switch failed" }
-git pull --ff-only origin $branch
-if ($LASTEXITCODE) { throw "Pull failed" }
-$python = ".\.venv\Scripts\python.exe"
-if (!(Test-Path $python)) { py -3.12 -m venv .venv }
-if (!(Test-Path $python)) { throw "Python environment missing" }
-& $python -m pip install -r requirements.txt
-if ($LASTEXITCODE) { throw "Dependency install failed" }
-& $python retrieval.py
-if ($LASTEXITCODE) { throw "Metadata ingestion failed" }
-& $python -m streamlit run app.py
+A field name alone can be misleading. In this dictionary, `VBAK.NETWR` is the net value of a sales order, `VBAP.NETWR` is the value of one sales item and `EKPO.NETWR` is a purchase order line value. Summing a header value across joined items can overstate a total.
+
+The assistant helps analysts and engineers agree on the right table and level of detail before building a report. A reviewer can inspect the exact mapping behind an answer. When the dictionary lacks the field, the assistant can decline the lookup. These are intended benefits. The project did not measure labor savings or business impact.
+
+## Try the assistant
+
+| Ask | What to inspect |
+| --- | --- |
+| What does MARA-MATNR mean? | Material number, its definition and the source `MARA.MATNR` |
+| Which field represents safety stock? | Plant material planning, `MARC.EISBE`, type `QUAN` |
+| Which field identifies the planner responsible for material replenishment? | MRP controller, `MARC.DISPO` |
+| What does NETWR mean? | Three separate cards with table-specific definitions |
+| What does MARA.ZMISSING mean? | An insufficient-information response without a substitute field |
+
+![Local example of the cited safety stock mapping](docs/screenshots/02-safety-stock.png)
+
+## Architecture
+
+```mermaid
+flowchart TB
+    CSV["Synthetic metadata CSV"] --> DOC["Clean and validate one LangChain document per TABLE.FIELD"]
+    DOC --> BM["Local BM25 index"]
+    DOC --> EMB["MiniLM embeddings via ONNX"]
+    EMB --> PC["Pinecone metadata namespace"]
+    EMB --> MAT["Local vector matrix"]
+    Q["Streamlit question or evaluation case"] --> LOOK["Resolve field references and search settings"]
+    LOOK --> BM
+    LOOK --> V["Embed query with MiniLM"]
+    V --> D["Dense cosine search"]
+    PC --> D
+    MAT --> D
+    BM -->|Keyword only| HITS["Ranked IDs and source rows"]
+    D -->|Dense only| HITS
+    BM --> F["Hybrid rank fusion and code boosts"]
+    D --> F
+    F --> HITS
+    HITS -->|Online| LLM["LangChain and OpenRouter select IDs as JSON"]
+    HITS --> RULES["Direct lookup and evidence checks"]
+    LLM --> CHECK["Validate selections against retrieved records"]
+    RULES --> CHECK
+    LOOK -->|Unknown code| FALL["Insufficient information"]
+    CHECK -->|Unsupported| FALL
+    CHECK -->|Supported| CARD["Render cited metadata cards from CSV values"]
+    HITS -.-> LF["Optional Langfuse trace"]
+    LLM -.-> LF
+    CHECK -.-> LF
+    EVAL["Evaluation scripts"] --> Q
+    EVAL --> REPORTS["Saved ranking and answer reports"]
+    REPORTS --> SUM["Consolidated summary"]
+    LF -.->|Available costs| SUM
+    REPORTS --> DASH["Streamlit Evaluation Dashboard"]
+    SUM --> DASH
 ```
 
-Expect 100 upserts in `sap-metadata-v1-849ffc95369ddfaf`. Select **Pinecone**, **Hybrid** and **Generate with OpenRouter**. Try **Compare NETWR** and expand the sources. A question about live stock levels should receive an insufficient-information response.
+The diagram shows alternative retrieval paths. The selected mode determines which paths run. [The query pipeline](pipeline.py) coordinates search, answering, timing and tracing. The dashboard reads saved reports without making model calls.
 
-The app reads the repository's ignored `.env` without overriding existing process variables. Keep your current Pinecone and OpenRouter credentials. The default OpenRouter model is `openai/gpt-4o-mini`. An override must support JSON object responses. Existing Langfuse settings continue to work via `TRACE_LANGFUSE=true`, both Langfuse keys and the configured base URL. See [.env.example](.env.example) for variable names. Never commit credentials. Pinecone receives vectors and metadata. OpenRouter receives questions and retrieved mappings. Optional Langfuse tracing records the full query flow including generation prompts and responses. Service charges may apply.
+### Dataset and record-level chunking
 
-## How the mapping works
+The [CSV](data/metadata.csv) contains **100 synthetic mappings across 10 tables**, ten per table. The teaching definitions and example values are illustrative. The application has no connection to a live SAP installation.
 
-1. **Prepare** · `generate.py` reproduces the committed CSV. The loader normalizes spacing and codes, rejects duplicate or incomplete mappings and makes one LangChain Document per TABLE.FIELD.
-2. **Store** · `retrieval.py` uses the same pinned Hugging Face all-MiniLM-L6-v2 ONNX model, masked mean pooling and normalized 384-dimensional vectors. It requires the existing cosine index `sap-catalog-week2`. It has no index creation or deletion path. Ingestion upserts by qualified field name and verifies all IDs via a namespace-scoped fetch. Repeating the command refreshes the same mappings. The namespace includes a fingerprint of the model revision and mapping text. Dataset changes produce a new namespace and preserve older data.
-3. **Retrieve** · BM25 matches words and codes in the metadata CSV. Dense compares meanings via Pinecone or a local matrix. Hybrid combines both lists using reciprocal rank fusion with offset 60, boosting exact field codes and qualified identifiers. Every Pinecone query explicitly uses the new namespace. An incomplete namespace raises an error without searching other namespaces.
-4. **Answer** · LangChain asks OpenRouter for qualified IDs and optional display fields. For direct business-name lookups, a unique exact match in the retrieved records takes precedence over an empty, malformed or conflicting model selection. Extra qualifiers must match too. Retrieval scores rank candidates and are never treated as confidence thresholds. The renderer validates IDs and field names, then uses dictionary values for the definitions and citations. Inspect sources to check relevance. Each turn is independent. For a key-free demo choose Local and turn generation off. Local lookup accepts field codes and business names. MiniLM downloads on first use. BM25 works offline without a model.
+| Module | Tables | Business scope |
+| --- | --- | --- |
+| MM · Materials Management | MARA, MARC, MARD, EKKO, EKPO | Materials, planning, stock and purchasing |
+| SD · Sales and Distribution | VBAK, VBAP, KNA1 | Sales headers, items and customers |
+| FI · Financial Accounting | BKPF, BSEG | Accounting documents and line items |
 
-## Retrieval comparison
+Each row has `table`, `field`, `module`, `entity`, `business_name`, `definition`, `data_type` and `example`. [The loader](retrieval.py) checks the schema, collapses whitespace, normalizes codes and rejects incomplete rows, invalid identifiers and duplicate table-field pairs.
 
-From a second PowerShell window in the repository root, run the tests and hosted evaluation after ingestion. The hosted command uses Pinecone for Dense and Hybrid and local BM25. It does not call OpenRouter.
+Each row becomes one LangChain document. The ID, meaning, entity and type stay together without overlap. A short identifier can recur across tables, so the qualified ID is also the vector key and citation. Run `python generate.py` only to rebuild the committed CSV from [the synthetic definitions](generate.py). This replaces the CSV.
 
-```powershell
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe evaluate.py --backend Pinecone --k 5 | Out-File -Encoding utf8 evaluation-pinecone.json
-```
+### Embeddings and retrieval
 
-For local comparison run `python evaluate.py --backend Local --k 5`. The [measured report](evaluation-local.json) contains ranked IDs for all [15 questions](data/questions.csv).
+- **BM25** uses local token frequencies to rank words and identifiers. It discards nonpositive scores and requires no embedding service.
+- **Dense** uses [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) at a pinned revision. ONNX Runtime runs the model on CPU. Masked mean pooling and L2 normalization produce 384-dimensional vectors. Search uses cosine similarity in Pinecone or the equivalent dot product on the local normalized matrix.
+- **Hybrid** takes up to `max(k, 20)` candidates per strategy and sums `1 / (60 + rank)` across lists. It adds 1 for an explicit qualified ID or 0.1 for a matching bare code. These scores express ranking order, not confidence probabilities.
 
-| Local strategy | Questions with a hit @5 | Mean recall @5 | MRR @5 |
+The [mapping layer](assistant.py) recognizes direct lookups. It can expand beyond the requested top-k to include all matching tables. The independent ranking benchmark calls the underlying search at exactly five results.
+
+### Grounding and failure behavior
+
+With generation enabled, LangChain sends retrieved records and the question to OpenRouter. The prompt requests JSON containing source IDs and optional display keys. Python validates selections and renders the business name, field, table, module, definition, type and citation from the retrieved rows. This keeps model-written text out of factual fields.
+
+Exact technical references and unique business names can recover from a missing or conflicting model selection. A conservative word match can recover a unique definition. Unknown codes and unsupported requests can return the insufficient-information message. Provider failures are reported separately. A valid citation can still be irrelevant, so inspect the source and its table context.
+
+## Hosted evaluation
+
+**User-provided measured results · December 20, 2026.** The project owner extracted the figures from the locally generated `evaluation-live-summary.json` and cross-checked them against the hosted Streamlit dashboard. The hosted run was not independently reproduced in the cloud workspace. The [sanitized aggregate report](docs/hosted-benchmark.json) preserves the supplied figures without credentials, trace IDs or raw responses.
+
+The run used Pinecone, Hybrid answering, top-k 5 and `openai/gpt-4o-mini` through OpenRouter. Both suites are small and curated. They measure this application on a synthetic dictionary and cannot establish production-scale accuracy.
+
+### Retrieval quality
+
+[15 ranking questions](data/questions.csv) cover identifiers, descriptions and multi-field requests. BM25 runs locally in every configuration. Dense and Hybrid used Pinecone for the hosted vector search.
+
+| Strategy | Hit Rate@5 | Recall@5 | MRR@5 |
 | --- | ---: | ---: | ---: |
-| BM25 | 14/15 | 93.3% | 0.856 |
-| Dense | 15/15 | 96.7% | 0.922 |
-| Hybrid | 15/15 | 96.7% | 0.933 |
+| BM25 | 93.33% | 93.33% | 0.8556 |
+| Dense | 100% | 96.67% | 0.9222 |
+| Hybrid | 100% | 96.67% | **0.9333** |
 
-A hit requires at least one expected field. Recall measures the fraction of expected fields retrieved per question. MRR averages the reciprocal rank of the first correct match with zero for misses. Hybrid put the first correct result slightly higher on average. On the purchasing header and item question both Dense and Hybrid found only one of the two expected fields. This small local benchmark measures retrieval, not generated answer accuracy or hosted performance. Service tests use mocks.
+Hit rate counts questions with at least one correct result. Recall averages the fraction of expected fields retrieved per question. MRR averages the reciprocal rank of the first correct result and scores misses as zero. Hybrid ranked the first correct result slightly higher on average than Dense. Both methods missed some relevant fields on multi-field searches despite finding at least one answer for every question.
 
-## Bidirectional answer checks
+### End-to-end answers
 
-Ask **What does MARA-MATNR mean?** to translate a technical identifier. Try **Which SAP field represents safety stock?** or **Which field identifies the planner responsible for material replenishment?** to search by business name or description. Every mapping includes its technical field, business name, table, module, definition, data type and a source such as [MARC.DISPO].
+The [20 answer cases](data/mapping_questions.csv) scored the final application output, including deterministic recovery. The evaluator checks expected source IDs and displayed metadata for answerable cases and the explicit fallback for unknowns.
 
-A bare code such as NETWR returns separate definitions for each matching table. Direct lookups can expand beyond the top-k setting to avoid hiding another table. Use VBAK.NETWR to narrow the lookup. Unknown codes and unsupported combinations such as MARA.EISBE return the insufficient-information message.
+| Category | Passed |
+| --- | ---: |
+| Technical to business | 5/5 |
+| Business to technical | 4/4 |
+| Description-based search | 4/4 |
+| Ambiguous fields | 3/3 |
+| Unknown field rejection | 4/4 |
+| **Overall** | **20/20 (100%)** |
 
-The [20 answer cases](data/mapping_questions.csv) check the final citations and displayed values for technical queries, business names, descriptions, ambiguous codes and unknowns. Run the local check with `python evaluate_mapping.py`. The [saved results](evaluation-mapping.json) use local Hybrid search with generation off. The local description matcher requires a unique match on informative words. OpenRouter handles broader paraphrases. To evaluate hosted generation run `python evaluate_mapping.py --backend Pinecone --online` after configuring the services. This makes billable requests. A nonzero exit status indicates a failed case or execution error.
+**Answerable correctness was 16/16 (100%) and exact citation accuracy was 16/16 (100%).** The four rejection cases do not enter the citation denominator. There were zero execution errors. These results describe the combined retrieval, model and validation workflow. The tests do not isolate the language model’s accuracy.
 
-## Verify Langfuse delivery
+### Latency and usage
 
-The mapper uses Langfuse Python SDK 3.15.x and the v3 LangChain callback API. Stop Streamlit with Ctrl+C and run these commands in the repository root after pulling changes. Leave your existing ignored `.env` in place.
+| Stage | Mean | Median |
+| --- | ---: | ---: |
+| Retrieval | 202.1935 ms | 80.08 ms |
+| Generation and validation | 900.7095 ms | 944.875 ms |
+| End to end | 1,104.2775 ms | 1,072.175 ms |
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe smoke_trace.py
-.\.venv\Scripts\python.exe smoke_trace.py --online
-```
+Mean end-to-end latency was about **1.104 seconds**. The pipeline measures the enclosing query before its final trace flush. Generation accounted for the largest share of mean time. The retrieval mean exceeded its median, so a larger run should also report tail latency.
 
-The first check requires only Langfuse and uses local BM25 with a synthetic question. The second sends the same question through Pinecone, MiniLM and OpenRouter and may incur charges. Both authenticate, finish the root trace, flush the SDK queue and poll Langfuse for the trace ID. The online check also requires a model generation observation. A visible ID in Streamlit alone does not confirm receipt.
+There were **17 model calls** across 20 questions. Early rejections can skip generation. Usage covered 17/17 calls with 6,375 input tokens and 234 output tokens, totaling **6,609 tokens**.
 
-In the project associated with your API keys, open Traces and look for `sap-metadata-smoke` or `sap-metadata-mapper`. Clear time and environment filters if necessary. If authentication works but read-back fails, verify the region-specific base URL, project read access and outbound HTTPS access to `/api/public/otel/v1/traces`. Check whether `LANGFUSE_TRACING_ENABLED=false` disables the SDK or a sample rate below 1 omits some requests. Existing process variables take precedence over the file. Restart Streamlit after environment changes.
+**Aggregate LLM cost is N/A.** Langfuse displayed individual model costs, but the cost read-back API returned HTTP 410. Coverage was 0/17 calls. No aggregate price was inferred.
 
-With `TRACE_LANGFUSE=true`, each question creates a root trace with retrieval and generation observations. LangChain attaches model calls beneath generation and records provider-reported usage. Early fallbacks can legitimately have no model call. Timings cover processing before the final flush. Trace data includes synthetic questions, source IDs, scores, retrieved prompt content, model responses and final answers. Use only non-sensitive inputs. Exceptions are reported by class. Telemetry setup or export failures should leave the mapper usable.
+### Local checks and evidence
 
-## Run the live answer evaluation and dashboard
+The [local ranking report](evaluation-local.json) and [local answer report](evaluation-mapping.json) use local vectors and local answer selection. They are separate from the hosted run. The final automated suite passed **62 tests**. External-service tests use controlled responses. The local ranking rerun matched the committed report and the local answer suite passed 20/20.
 
-```powershell
-.\.venv\Scripts\python.exe evaluate_mapping.py --backend Pinecone --online --save
-.\.venv\Scripts\python.exe -m streamlit run app.py
-```
+## Install and run
 
-Open **Evaluation Dashboard** in the sidebar. The first command runs the same pipeline as the chat for 20 questions and saves the latest hosted result in the ignored file `evaluation-live.json`. It can make billable calls. A failed case or service error produces a nonzero exit status and remains visible in the report. The page reads saved reports without making provider calls. Rerun the command and refresh to update it.
-
-The dashboard separates local and hosted runs. It shows exact citation and metadata checks on the final rendered answers, execution errors, mean latency and reported token counts. The retrieval charts use the selected source. Hosted mode reads the Pinecone report, and local mode reads the separate MiniLM benchmark. Token usage is unavailable when no counts are returned. The final-answer checks include deterministic recovery, so they measure the application as a whole.
-
-### Diagnose a missing trace safely
-
-Run `python smoke_trace.py` to isolate Langfuse from Pinecone and OpenRouter. Use `python smoke_trace.py --online` to include all providers. To check an earlier online trace without generating another one, run the following in PowerShell.
+Use **Python 3.12**, Git and PowerShell. The examples use the current Python installation. For a fresh checkout, run the following commands in the parent folder.
 
 ```powershell
-$traceId = Read-Host "Existing 32-character trace ID"
-.\.venv\Scripts\python.exe smoke_trace.py --online --trace-id $traceId
+git clone --branch feature/week2-catalog-assistant https://github.com/madhankk8/sap-catalog-rag.git
+Set-Location sap-catalog-rag
+python --version
+python -m pip install -r requirements.txt
+python -m pytest -q
+python -m streamlit run app.py
 ```
 
-The smoke command prints setting sources, recognized region, SDK versions, recording state, OTLP status and separate read-back statuses. It omits credentials, headers, response bodies and custom URLs. Keep raw SDK debug logs and your .env private.
+Open [localhost:8501](http://localhost:8501). If you already have the branch, run `git pull --ff-only origin feature/week2-catalog-assistant` from that branch instead of cloning. Stop Streamlit with Ctrl+C before changing configuration.
 
-- **Settings** · The repository .env accepts UTF-8 with or without BOM and BOM-marked UTF-16. Process variables take precedence, including empty ones. LANGFUSE_BASE_URL takes priority over LANGFUSE_HOST. Use the project region origin, such as https://cloud.langfuse.com for EU or https://us.cloud.langfuse.com for US. The SDK appends the REST and OTLP paths. Custom OTLP export paths must be relative.
-- **Authentication** · The SDK checks the projects endpoint. The ingestion and trace read endpoints can return different statuses.
-- **Recording** · A trace ID can exist for an unsampled span. Check the recorded flag, SDK tracing switch, sample rate and OpenTelemetry sampler.
-- **Export** · The smoke process observes the SDK's HTTP POST during the query and flush. A 2xx indicates HTTP acceptance. A returned flush alone cannot prove receipt. No observed POST warrants checking the recording flag, exporter transport and endpoint.
-- **Read-back** · The check allows time for indexing and tries the v2 observations endpoint when necessary. A 404 may be transient. For 401 or 403 verify project access, region and gateway policy. For 429 wait for quota to recover and use the existing ID. Authentication, permission and rate-limit failures stop polling. The v2 check requires matching trace IDs and the expected observations.
+**Local demo.** Choose Local and turn off OpenRouter. BM25 works without downloading the embedding model. Dense and Hybrid download the public model on first use. Try the four example buttons, using Clear conversation between examples. The sidebar switches between Metadata Assistant and Evaluation Dashboard.
 
-## Consolidated hosted evaluation
+**Hosted demo.** Prepare or reuse a Pinecone index named `sap-catalog-week2` with 384 dimensions and cosine similarity. From the repository root, create a configuration file only if missing.
 
-Run from the repository root in PowerShell with your installed Python. The live evaluation may incur service charges. The commands save the retrieval output only after successful execution and check for a fresh live report, since the answer evaluator also returns a nonzero exit code when individual cases fail.
+```powershell
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Edit the ignored file privately using [.env.example](.env.example) as the key list. Process variables take precedence. Do not paste credentials into chat, source files or recorded terminals.
+
+| Configuration | Purpose |
+| --- | --- |
+| `PINECONE_API_KEY`, `PINECONE_INDEX` | Access the existing index |
+| `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | Use a model with JSON object support. The measured run used `openai/gpt-4o-mini`. |
+| `TRACE_LANGFUSE`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` | Optional tracing. Set the flag to `true` and use the project’s regional origin. |
+
+```powershell
+python -c "from retrieval import Catalog; c=Catalog(); print(len(c.docs), c.namespace)"
+# Run once for a new or changed dataset. Skip if this namespace is populated.
+python retrieval.py
+python -m streamlit run app.py
+```
+
+The current namespace is `sap-metadata-v1-849ffc95369ddfaf`. The embedding revision and document text determine its suffix. Ingestion upserts the 100 qualified IDs and verifies them by fetching within that namespace. Existing namespaces remain intact. Select **Hybrid**, **Pinecone**, **5 records** and **Generate with OpenRouter**. Service calls may incur charges.
+
+## Reproduce the evaluations
+
+For local checks use `python evaluate.py --backend Local --k 5` and `python evaluate_mapping.py`. To reproduce the hosted procedure, run these commands from the configured repository root. Enable the tracing line only when Langfuse is configured. The answer script returns a nonzero status on failed cases even when it has saved a useful report.
 
 ```powershell
 $env:TRACE_LANGFUSE = "true"
@@ -130,6 +205,31 @@ python summarize_sap.py
 if ($LASTEXITCODE -ne 0) { throw "Summary failed" }
 ```
 
-The summary reads the three strategies from `evaluation-pinecone.json` and the 20 final answers from `evaluation-live.json`. It verifies the namespace, model revision, settings and question sets. `evaluation-live-summary.json` includes pass rates by direction, exact citation matches on answerable cases, timing, token counts and Langfuse-reported costs. Cost and token sums cover only available measurements. Compare coverage counts with model calls before quoting totals. Rerun `python summarize_sap.py` to refresh costs after trace indexing without generating new answers.
+| Script | Local output | What it measures |
+| --- | --- | --- |
+| [evaluate.py](evaluate.py) | `evaluation-pinecone.json` | Ranked IDs and strategy metrics |
+| [evaluate_mapping.py](evaluate_mapping.py) | `evaluation-live.json` | Per-case answers, citations, errors, timings and reported tokens |
+| [summarize_sap.py](summarize_sap.py) | `evaluation-live-summary.json` | Aggregate scores, coverage and available costs |
 
-These three files stay local. The Evaluation Dashboard defaults to hosted results when available. It reads UTF-8 files with or without a PowerShell byte order mark. Missing or incomplete cost coverage, zero amounts and stale summaries display as N/A. Select Local to view the separate benchmark. Use Refresh reports after replacing a file.
+All three runtime files stay Git-ignored. **Evaluation Dashboard** reads saved reports without resubmitting questions. Choose the hosted source and click **Refresh reports** after a run. With only the committed files, the dashboard displays the [local benchmark](docs/screenshots/03-local-dashboard.png). The sanitized JSON documents the historical hosted results separately. It cannot replace raw inputs for scoring or the dashboard.
+
+## Langfuse observability
+
+The project owner verified hosted trace ingestion, retrieval, generation, prompt execution, JSON parsing and individual model costs. [Tracing](tracing.py) creates a root observation and attaches the LangChain model callback under generation. The pipeline records source IDs, scores, elapsed time, usage when available and exception classes. It closes observations before flushing the SDK. The optional integration is designed to preserve lookup if tracing fails.
+
+```powershell
+python smoke_trace.py
+python smoke_trace.py --online
+```
+
+The first check uses BM25 and Langfuse. The second includes Pinecone and OpenRouter. In Langfuse, look for `sap-metadata-smoke` and `sap-metadata-mapper`. Monitor errors, latency, fallback frequency and token coverage. A generated trace ID alone does not prove delivery. [The diagnostics guide](docs/observability.md) explains export and read-back checks.
+
+Only use synthetic, non-sensitive questions. Pinecone receives vectors and metadata. OpenRouter receives questions and retrieved context. Tracing can capture prompts, responses and operational identifiers. Keep exports and credentials private.
+
+## Limitations and next steps
+
+- **Dictionary coverage.** Ten tables cannot represent every SAP release or custom field. Validate definitions with domain owners and version the source dictionary before operational use.
+- **Evaluation scope.** The curated questions informed development. Add independent holdout questions, paraphrases, misspellings and plausible near-misses. Score retrieval, model selection and deterministic recovery separately.
+- **Ambiguity.** A matching code may still refer to the wrong business context. Add explicit module and table filters and ask for clarification when the intended level of detail is unclear.
+- **Performance and cost.** Measure p95 latency under concurrency. Restore supported cost read-back and verify coverage before calculating a per-query cost.
+- **Data governance.** The prototype has no live SAP connector or role-based data permissions. Any real deployment would require access control, redaction, retention rules and review of external data transfers.

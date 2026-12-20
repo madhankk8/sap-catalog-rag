@@ -1,0 +1,60 @@
+{
+  "project": "SAP Metadata Mapper",
+  "evaluation_date": "2026-12-20",
+  "provenance": {
+    "label": "User-provided measured results",
+    "source": "Local execution of the hosted evaluation, extracted from evaluation-live-summary.json and cross-checked against the hosted Streamlit Evaluation Dashboard by the project owner.",
+    "independently_reproduced_in_cloud": false,
+    "scope": "Sanitized aggregates only. Small curated evaluation suites over synthetic metadata. These measurements do not establish production accuracy."
+  },
+  "configuration": {
+    "synthetic_mappings": 100,
+    "tables": 10,
+    "vector_backend": "Pinecone",
+    "answer_mode": "Hybrid",
+    "provider": "OpenRouter",
+    "model": "openai/gpt-4o-mini",
+    "top_k": 5,
+    "retrieval_questions": 15,
+    "answer_questions": 20
+  },
+  "retrieval_at_5": {
+    "BM25": {"hit_rate_percent": 93.33, "recall_percent": 93.33, "mrr": 0.8556},
+    "Dense": {"hit_rate_percent": 100, "recall_percent": 96.67, "mrr": 0.9222},
+    "Hybrid": {"hit_rate_percent": 100, "recall_percent": 96.67, "mrr": 0.9333}
+  },
+  "answers": {
+    "overall": {"passed": 20, "cases": 20, "percent": 100},
+    "answerable_correctness": {"passed": 16, "cases": 16, "percent": 100},
+    "exact_citations": {"passed": 16, "cases": 16, "percent": 100},
+    "by_category": {
+      "technical_to_business": {"passed": 5, "cases": 5},
+      "business_to_technical": {"passed": 4, "cases": 4},
+      "description": {"passed": 4, "cases": 4},
+      "ambiguous": {"passed": 3, "cases": 3},
+      "unknown": {"passed": 4, "cases": 4}
+    },
+    "execution_errors": 0
+  },
+  "latency_ms": {
+    "retrieval": {"mean": 202.1935, "median": 80.08},
+    "generation": {"mean": 900.7095, "median": 944.875},
+    "end_to_end": {"mean": 1104.2775, "median": 1072.175}
+  },
+  "usage": {
+    "model_calls": 17,
+    "input_tokens": 6375,
+    "output_tokens": 234,
+    "total_tokens": 6609,
+    "calls_with_token_measurements": 17
+  },
+  "langfuse": {
+    "trace_ingestion_verified": true,
+    "verified_observations": ["retrieval", "generation", "prompt execution", "JSON parsing"],
+    "individual_model_cost_demonstrated": true,
+    "aggregate_cost_usd": null,
+    "calls_with_cost_readback": 0,
+    "cost_readback_http_status": 410,
+    "aggregate_cost_status": "N/A"
+  }
+}
