@@ -4,7 +4,7 @@
 
 An analyst asks for “safety stock.” A developer needs the precise field to use in a report. SAP Metadata Mapper connects the two with **[MARC.EISBE]**, its definition, data type and source record. It also translates a technical identifier back into business language.
 
-[Project summary · DOCX](docs/Week-2-Summary.docx) · [Markdown](docs/Week-2-Summary.md) · [Five-minute demo](docs/demo-script.md) · [Hosted benchmark](docs/hosted-benchmark.json) · [Screenshot guide](docs/screenshots/README.md)
+[Project summary · DOCX](docs/Week-2-Summary.docx) · [Markdown](docs/Week-2-Summary.md) · [Five-minute demo](docs/demo-script.md) · [Hosted benchmark](docs/hosted-benchmark.json) · [Screenshot gallery](docs/screenshots/README.md)
 
 ![Local Metadata Assistant showing the four example questions and the retrieval settings](docs/screenshots/01-metadata-assistant.png)
 
@@ -25,6 +25,17 @@ The assistant helps analysts and engineers agree on the right table and level of
 | What does MARA.ZMISSING mean? | An insufficient-information response without a substitute field |
 
 ![Local example of the cited safety stock mapping](docs/screenshots/02-safety-stock.png)
+
+<details>
+<summary>View technical lookup, ambiguous field and unknown field examples</summary>
+
+![Material number definition, MARA.MATNR citation and retrieved source](docs/screenshots/04-technical-lookup.png)
+
+![NETWR matches in EKPO, VBAK and VBAP with distinct citations](docs/screenshots/05-ambiguous-netwr.png)
+
+![Insufficient information for MARA.ZMISSING with no retrieved sources](docs/screenshots/06-unknown-field.png)
+
+</details>
 
 ## Architecture
 
@@ -141,6 +152,17 @@ There were **17 model calls** across 20 questions. Early rejections can skip gen
 
 **Aggregate LLM cost is N/A.** Langfuse displayed individual model costs, but the cost read-back API returned HTTP 410. Coverage was 0/17 calls. No aggregate price was inferred.
 
+<details>
+<summary>View the hosted evaluation dashboard, retrieval comparison and usage</summary>
+
+![Hosted answer results, latency, tokens and unavailable aggregate cost](docs/screenshots/07-hosted-dashboard.png)
+
+![BM25, Dense and Hybrid hit rate, recall and MRR at five on 15 questions](docs/screenshots/08-hosted-retrieval.png)
+
+![Average latency by stage and token counts across 17 model calls](docs/screenshots/09-hosted-usage.png)
+
+</details>
+
 ### Local checks and evidence
 
 The [local ranking report](evaluation-local.json) and [local answer report](evaluation-mapping.json) use local vectors and local answer selection. They are separate from the hosted run. The final automated suite passed **62 tests**. External-service tests use controlled responses. The local ranking rerun matched the committed report and the local answer suite passed 20/20.
@@ -225,6 +247,13 @@ python smoke_trace.py --online
 The first check uses BM25 and Langfuse. The second includes Pinecone and OpenRouter. In Langfuse, look for `sap-metadata-smoke` and `sap-metadata-mapper`. Monitor errors, latency, fallback frequency and token coverage. A generated trace ID alone does not prove delivery. [The diagnostics guide](docs/observability.md) explains export and read-back checks.
 
 Only use synthetic, non-sensitive questions. Pinecone receives vectors and metadata. OpenRouter receives questions and retrieved context. Tracing can capture prompts, responses and operational identifiers. Keep exports and credentials private.
+
+<details>
+<summary>View a Langfuse smoke trace</summary>
+
+![Langfuse smoke trace showing retrieval, generation, prompt execution, model cost and JSON parsing](docs/screenshots/10-langfuse-trace.png)
+
+</details>
 
 ## Limitations and next steps
 
