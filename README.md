@@ -89,9 +89,9 @@ With `TRACE_LANGFUSE=true`, each question creates a root trace with retrieval an
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Open **Evaluation** in the sidebar. The first command runs the same pipeline as the chat for 20 questions and saves the latest hosted result in the ignored file `evaluation-live.json`. It can make billable calls. A failed case or service error produces a nonzero exit status and remains visible in the report. The page reads saved reports without making provider calls. Rerun the command and refresh to update it.
+Open **Evaluation Dashboard** in the sidebar. The first command runs the same pipeline as the chat for 20 questions and saves the latest hosted result in the ignored file `evaluation-live.json`. It can make billable calls. A failed case or service error produces a nonzero exit status and remains visible in the report. The page reads saved reports without making provider calls. Rerun the command and refresh to update it.
 
-The dashboard separates local and hosted runs. It shows exact citation and metadata checks on the final rendered answers, execution errors, median latency and reported token counts. It also shows the separate 15-question local retrieval comparison. Token usage is unavailable when no counts are returned. The final-answer checks include deterministic recovery, so they measure the application as a whole.
+The dashboard separates local and hosted runs. It shows exact citation and metadata checks on the final rendered answers, execution errors, mean latency and reported token counts. The retrieval charts use the selected source. Hosted mode reads the Pinecone report, and local mode reads the separate MiniLM benchmark. Token usage is unavailable when no counts are returned. The final-answer checks include deterministic recovery, so they measure the application as a whole.
 
 ### Diagnose a missing trace safely
 
@@ -132,4 +132,4 @@ if ($LASTEXITCODE -ne 0) { throw "Summary failed" }
 
 The summary reads the three strategies from `evaluation-pinecone.json` and the 20 final answers from `evaluation-live.json`. It verifies the namespace, model revision, settings and question sets. `evaluation-live-summary.json` includes pass rates by direction, exact citation matches on answerable cases, timing, token counts and Langfuse-reported costs. Cost and token sums cover only available measurements. Compare coverage counts with model calls before quoting totals. Rerun `python summarize_sap.py` to refresh costs after trace indexing without generating new answers.
 
-These three files stay local. Streamlit reads the live answer report directly. The retrieval chart remains the local benchmark. Use the consolidated JSON for the hosted comparison.
+These three files stay local. The Evaluation Dashboard defaults to hosted results when available. It reads UTF-8 files with or without a PowerShell byte order mark. Missing or incomplete cost coverage, zero amounts and stale summaries display as N/A. Select Local to view the separate benchmark. Use Refresh reports after replacing a file.
