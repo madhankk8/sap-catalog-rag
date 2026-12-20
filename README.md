@@ -92,3 +92,20 @@ With `TRACE_LANGFUSE=true`, each question creates a root trace with retrieval an
 Open **Evaluation** in the sidebar. The first command runs the same pipeline as the chat for 20 questions and saves the latest hosted result in the ignored file `evaluation-live.json`. It can make billable calls. A failed case or service error produces a nonzero exit status and remains visible in the report. The page reads saved reports without making provider calls. Rerun the command and refresh to update it.
 
 The dashboard separates local and hosted runs. It shows exact citation and metadata checks on the final rendered answers, execution errors, median latency and reported token counts. It also shows the separate 15-question local retrieval comparison. Token usage is unavailable when no counts are returned. The final-answer checks include deterministic recovery, so they measure the application as a whole.
+
+### Diagnose a missing trace safely
+
+Run `python smoke_trace.py` to isolate Langfuse from Pinecone and OpenRouter. Use `python smoke_trace.py --online` to include all providers. To check an earlier online trace without generating another one, run the following in PowerShell.
+
+```powershell
+$traceId = Read-Host "Existing 32-character trace ID"
+.\.venv\Scripts\python.exe smoke_trace.py --online --trace-id $traceId
+```
+
+The smoke command prints setting sources, recognized region, SDK versions, recording state, OTLP status and separate read-back statuses. It omits credentials, headers, response bodies and custom URLs. Keep raw SDK debug logs and your .env private.
+
+- **Settings** · The repository .env accepts UTF-8 with or without BOM and BOM-marked UTF-16. Process variables take precedence, including empty ones. LANGFUSE_BASE_URL takes priority over LANGFUSE_HOST. Use the project region origin, such as https://cloud.langfuse.com for EU or https://us.cloud.langfuse.com for US. The SDK appends the REST and OTLP paths. Custom OTLP export paths must be relative.
+- **Authentication** · The SDK checks the projects endpoint. The ingestion and trace read endpoints can return different statuses.
+- **Recording** · A trace ID can exist for an unsampled span. Check the recorded flag, SDK tracing switch, sample rate and OpenTelemetry sampler.
+- **Export** · The smoke process observes the SDK's HTTP POST during the query and flush. A 2xx indicates HTTP acceptance. A returned flush alone cannot prove receipt. No observed POST warrants checking the recording flag, exporter transport and endpoint.
+- **Read-back** · The check allows time for indexing and tries the v2 observations endpoint when necessary. A 404 may be transient. For 401 or 403 verify project access, region and gateway policy. For 429 wait for quota to recover and use the existing ID. Authentication, permission and rate-limit failures stop polling. The v2 check requires matching trace IDs and the expected observations.

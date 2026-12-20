@@ -8,14 +8,13 @@ import time
 from functools import lru_cache
 
 import numpy as np
-from dotenv import load_dotenv
 from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 from rank_bm25 import BM25Okapi
 
+import settings  # noqa: F401 - initialize configuration before provider imports
 from generate import FIELDS, PATH, TABLES
 
-load_dotenv(PATH.parents[1] / ".env", override=False)
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 REV = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 MODES = ("BM25", "Dense", "Hybrid")

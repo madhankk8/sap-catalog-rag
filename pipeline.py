@@ -18,6 +18,9 @@ def run_query(catalog, question, mode, k, online, stats, *, name="sap-metadata-m
         with observe(lf, stats, name, "chain", question, settings) as (root, trace):
             if root is not None:
                 stats["trace_id"] = root.trace_id
+                from opentelemetry.trace import get_current_span
+
+                stats["recording"] = get_current_span().is_recording()
             with observe(lf, stats, "retrieval", "retriever", question, settings) as (
                 _,
                 retrieval,

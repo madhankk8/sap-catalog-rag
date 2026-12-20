@@ -7,6 +7,8 @@ from time import perf_counter
 
 from langchain_core.callbacks import BaseCallbackHandler
 
+from settings import base_url
+
 
 def enabled():
     return os.getenv("TRACE_LANGFUSE", "").strip().lower() == "true"
@@ -18,9 +20,7 @@ def client():
 
     if not all(os.getenv(k) for k in ("LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY")):
         raise ValueError("Missing Langfuse credentials")
-    return Langfuse(
-        base_url=os.getenv("LANGFUSE_BASE_URL") or os.getenv("LANGFUSE_HOST") or None
-    )
+    return Langfuse(base_url=base_url())
 
 
 class Usage(BaseCallbackHandler):
