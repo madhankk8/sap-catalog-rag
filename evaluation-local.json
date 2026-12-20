@@ -1,651 +1,663 @@
 {
   "backend": "Local",
   "k": 5,
-  "namespace": "week2-b5fda3da1262d349",
+  "namespace": "sap-metadata-v1-849ffc95369ddfaf",
   "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
   "results": {
     "BM25": {
       "mean": {
-        "hit": 0.7333333333333333,
-        "recall": 0.7333333333333333,
-        "rr": 0.7333333333333333
+        "hit": 0.9333333333333333,
+        "recall": 0.9333333333333333,
+        "rr": 0.8555555555555555
       },
       "cases": [
         {
-          "question": "What is the price of MAT-100003?",
-          "expected": "MAT-100003",
+          "question": "What does MARA-MATNR mean?",
+          "expected": "MARA.MATNR",
           "retrieved": [
-            "MAT-100003",
-            "MAT-100059",
-            "MAT-100058",
-            "MAT-100056",
-            "MAT-100060"
+            "MARA.MATNR",
+            "EKPO.MATNR",
+            "VBAP.MATNR",
+            "MARD.MATNR",
+            "MARC.MATNR"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "Which plant stocks MAT-100071?",
-          "expected": "MAT-100071",
+          "question": "Explain BKPF.BUDAT",
+          "expected": "BKPF.BUDAT",
           "retrieved": [
-            "MAT-100071",
-            "MAT-100060",
-            "MAT-100058",
-            "MAT-100059",
-            "MAT-100057"
+            "BKPF.BUDAT",
+            "BKPF.GJAHR",
+            "BKPF.WAERS",
+            "BKPF.CPUDT",
+            "BKPF.BKTXT"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "Show lead time for MAT-100094",
-          "expected": "MAT-100094",
+          "question": "What is the business meaning of EKPO-MENGE?",
+          "expected": "EKPO.MENGE",
           "retrieved": [
-            "MAT-100094",
-            "MAT-100060",
-            "MAT-100058",
-            "MAT-100059",
-            "MAT-100057"
+            "EKPO.MENGE",
+            "EKPO.MEINS",
+            "VBAK.AUDAT",
+            "EKPO.TXZ01",
+            "EKPO.PEINH"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "Do we have a 6204 ball bearing?",
-          "expected": "MAT-100003",
+          "question": "Which field represents safety stock?",
+          "expected": "MARC.EISBE",
           "retrieved": [
-            "MAT-100003",
-            "MAT-100001",
-            "MAT-100002",
-            "MAT-100004",
-            "MAT-100005"
+            "MARC.EISBE",
+            "BKPF.WAERS",
+            "BSEG.HKONT",
+            "EKPO.MEINS",
+            "BSEG.SHKZG"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "Find a DN40 stainless ball valve",
-          "expected": "MAT-100009",
+          "question": "Where is the quantity awaiting quality approval stored?",
+          "expected": "MARD.INSME",
           "retrieved": [
-            "MAT-100009",
-            "MAT-100007",
-            "MAT-100006",
-            "MAT-100008",
-            "MAT-100010"
+            "MARD.INSME",
+            "MARC.WERKS",
+            "MARD.LGPBE",
+            "EKPO.MEINS",
+            "VBAP.KWMENG"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "Which induction motor is rated 2.2 kW?",
-          "expected": "MAT-100013",
+          "question": "Which field identifies the supplier on a purchase order header?",
+          "expected": "EKKO.LIFNR",
           "retrieved": [
-            "MAT-100013",
-            "MAT-100011",
-            "MAT-100012",
-            "MAT-100014",
-            "MAT-100015"
+            "EKPO.MENGE",
+            "EKKO.ZTERM",
+            "EKKO.LIFNR",
+            "EKPO.MEINS",
+            "EKPO.EBELP"
+          ],
+          "hit": 1,
+          "recall": 1.0,
+          "rr": 0.3333333333333333
+        },
+        {
+          "question": "Find the price per pricing unit on a sales order line",
+          "expected": "VBAP.NETPR",
+          "retrieved": [
+            "VBAP.NETPR",
+            "EKPO.NETPR",
+            "VBAP.VRKME",
+            "EKPO.PEINH",
+            "VBAP.MATNR"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "Need a 5 micron filter cartridge",
-          "expected": "MAT-100027",
+          "question": "Which field holds the buyer's external order reference?",
+          "expected": "VBAK.BSTNK",
           "retrieved": [
-            "MAT-100027",
-            "MAT-100028",
-            "MAT-100029",
-            "MAT-100026",
-            "MAT-100030"
+            "VBAK.BSTNK",
+            "BKPF.XBLNR",
+            "BSEG.SHKZG",
+            "EKPO.MEINS",
+            "EKKO.EKGRP"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "Price of ISO VG 46 hydraulic oil?",
-          "expected": "MAT-100044",
+          "question": "Where is the customer ZIP code?",
+          "expected": "KNA1.PSTLZ",
           "retrieved": [
-            "MAT-100044",
-            "MAT-100042",
-            "MAT-100043",
-            "MAT-100041",
-            "MAT-100045"
+            "KNA1.PSTLZ",
+            "MARC.WERKS",
+            "MARD.LGPBE",
+            "BKPF.BUKRS",
+            "KNA1.LAND1"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "What is the stock for a 24VDC solenoid valve?",
-          "expected": "MAT-100082",
+          "question": "How do I find the general ledger account of a posting?",
+          "expected": "BSEG.HKONT",
           "retrieved": [
-            "MAT-100082",
-            "MAT-100081",
-            "MAT-100083",
-            "MAT-100084",
-            "MAT-100085"
+            "BSEG.HKONT",
+            "BSEG.SHKZG",
+            "BKPF.BUDAT",
+            "BSEG.BUZEI",
+            "MARA.MSTAE"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "Find M12 hex head bolts",
-          "expected": "MAT-100034",
+          "question": "Which amount is expressed in company code currency?",
+          "expected": "BSEG.DMBTR",
           "retrieved": [
-            "MAT-100034",
-            "MAT-100031",
-            "MAT-100033",
-            "MAT-100032",
-            "MAT-100035"
+            "BSEG.DMBTR",
+            "EKPO.MEINS",
+            "BSEG.WRBTR",
+            "BKPF.WAERS",
+            "EKPO.NETWR"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "How can I protect hands from cuts?",
-          "expected": "MAT-100066 MAT-100067 MAT-100068 MAT-100069 MAT-100070",
-          "retrieved": [],
-          "hit": 0,
-          "recall": 0.0,
-          "rr": 0
-        },
-        {
-          "question": "What can absorb humidity inside a package?",
-          "expected": "MAT-100096 MAT-100097 MAT-100098 MAT-100099 MAT-100100",
+          "question": "Find the mass of the product without its packaging",
+          "expected": "MARA.NTGEW",
           "retrieved": [
-            "MAT-100060",
-            "MAT-100059",
-            "MAT-100058",
-            "MAT-100056",
-            "MAT-100057"
-          ],
-          "hit": 0,
-          "recall": 0.0,
-          "rr": 0
-        },
-        {
-          "question": "Which devices sense nearby metallic objects?",
-          "expected": "MAT-100086 MAT-100087 MAT-100088 MAT-100089 MAT-100090",
-          "retrieved": [],
-          "hit": 0,
-          "recall": 0.0,
-          "rr": 0
-        },
-        {
-          "question": "Show pumps for circulating coolant water",
-          "expected": "MAT-100016 MAT-100017 MAT-100018 MAT-100019 MAT-100020",
-          "retrieved": [
-            "MAT-100007",
-            "MAT-100008",
-            "MAT-100006",
-            "MAT-100009",
-            "MAT-100010"
-          ],
-          "hit": 0,
-          "recall": 0.0,
-          "rr": 0
-        },
-        {
-          "question": "What can I use to read pressure on a boiler?",
-          "expected": "MAT-100051 MAT-100052 MAT-100053 MAT-100054 MAT-100055",
-          "retrieved": [
-            "MAT-100055",
-            "MAT-100051",
-            "MAT-100054",
-            "MAT-100052",
-            "MAT-100053"
-          ],
-          "hit": 1,
-          "recall": 1.0,
-          "rr": 1.0
-        }
-      ]
-    },
-    "Dense": {
-      "mean": {
-        "hit": 0.8,
-        "recall": 0.8,
-        "rr": 0.7133333333333334
-      },
-      "cases": [
-        {
-          "question": "What is the price of MAT-100003?",
-          "expected": "MAT-100003",
-          "retrieved": [
-            "MAT-100080",
-            "MAT-100076",
-            "MAT-100079",
-            "MAT-100078",
-            "MAT-100077"
-          ],
-          "hit": 0,
-          "recall": 0.0,
-          "rr": 0
-        },
-        {
-          "question": "Which plant stocks MAT-100071?",
-          "expected": "MAT-100071",
-          "retrieved": [
-            "MAT-100079",
-            "MAT-100080",
-            "MAT-100076",
-            "MAT-100078",
-            "MAT-100077"
-          ],
-          "hit": 0,
-          "recall": 0.0,
-          "rr": 0
-        },
-        {
-          "question": "Show lead time for MAT-100094",
-          "expected": "MAT-100094",
-          "retrieved": [
-            "MAT-100047",
-            "MAT-100049",
-            "MAT-100050",
-            "MAT-100048",
-            "MAT-100046"
-          ],
-          "hit": 0,
-          "recall": 0.0,
-          "rr": 0
-        },
-        {
-          "question": "Do we have a 6204 ball bearing?",
-          "expected": "MAT-100003",
-          "retrieved": [
-            "MAT-100001",
-            "MAT-100004",
-            "MAT-100005",
-            "MAT-100002",
-            "MAT-100003"
-          ],
-          "hit": 1,
-          "recall": 1.0,
-          "rr": 0.2
-        },
-        {
-          "question": "Find a DN40 stainless ball valve",
-          "expected": "MAT-100009",
-          "retrieved": [
-            "MAT-100009",
-            "MAT-100007",
-            "MAT-100008",
-            "MAT-100010",
-            "MAT-100006"
-          ],
-          "hit": 1,
-          "recall": 1.0,
-          "rr": 1.0
-        },
-        {
-          "question": "Which induction motor is rated 2.2 kW?",
-          "expected": "MAT-100013",
-          "retrieved": [
-            "MAT-100013",
-            "MAT-100011",
-            "MAT-100014",
-            "MAT-100012",
-            "MAT-100015"
-          ],
-          "hit": 1,
-          "recall": 1.0,
-          "rr": 1.0
-        },
-        {
-          "question": "Need a 5 micron filter cartridge",
-          "expected": "MAT-100027",
-          "retrieved": [
-            "MAT-100026",
-            "MAT-100027",
-            "MAT-100029",
-            "MAT-100030",
-            "MAT-100028"
+            "MARA.BRGEW",
+            "MARA.NTGEW",
+            "MARC.PLIFZ",
+            "VBAP.ARKTX",
+            "EKKO.LIFNR"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 0.5
         },
         {
-          "question": "Price of ISO VG 46 hydraulic oil?",
-          "expected": "MAT-100044",
+          "question": "What does NETWR represent in sales and purchasing?",
+          "expected": "VBAK.NETWR VBAP.NETWR EKPO.NETWR",
           "retrieved": [
-            "MAT-100044",
-            "MAT-100041",
-            "MAT-100042",
-            "MAT-100045",
-            "MAT-100043"
+            "VBAP.NETWR",
+            "VBAK.NETWR",
+            "EKPO.NETWR",
+            "EKKO.WAERS",
+            "VBAP.PSTYV"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "What is the stock for a 24VDC solenoid valve?",
-          "expected": "MAT-100082",
+          "question": "Compare BKPF-BLDAT and BKPF-BUDAT",
+          "expected": "BKPF.BLDAT BKPF.BUDAT",
           "retrieved": [
-            "MAT-100082",
-            "MAT-100083",
-            "MAT-100081",
-            "MAT-100084",
-            "MAT-100085"
+            "BKPF.BUDAT",
+            "BKPF.BLDAT",
+            "BKPF.BELNR",
+            "BKPF.GJAHR",
+            "BKPF.BKTXT"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "Find M12 hex head bolts",
-          "expected": "MAT-100034",
+          "question": "Which fields identify the purchasing document in both header and item tables?",
+          "expected": "EKKO.EBELN EKPO.EBELN",
           "retrieved": [
-            "MAT-100034",
-            "MAT-100033",
-            "MAT-100035",
-            "MAT-100031",
-            "MAT-100032"
+            "EKPO.MEINS",
+            "BKPF.WAERS",
+            "EKKO.WAERS",
+            "EKKO.ZTERM",
+            "KNA1.STRAS"
+          ],
+          "hit": 0,
+          "recall": 0.0,
+          "rr": 0
+        }
+      ]
+    },
+    "Dense": {
+      "mean": {
+        "hit": 1,
+        "recall": 0.9666666666666667,
+        "rr": 0.9222222222222223
+      },
+      "cases": [
+        {
+          "question": "What does MARA-MATNR mean?",
+          "expected": "MARA.MATNR",
+          "retrieved": [
+            "MARA.MATNR",
+            "MARD.MATNR",
+            "MARC.BESKZ",
+            "MARA.MSTAE",
+            "MARA.BISMT"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "How can I protect hands from cuts?",
-          "expected": "MAT-100066 MAT-100067 MAT-100068 MAT-100069 MAT-100070",
+          "question": "Explain BKPF.BUDAT",
+          "expected": "BKPF.BUDAT",
           "retrieved": [
-            "MAT-100067",
-            "MAT-100068",
-            "MAT-100069",
-            "MAT-100066",
-            "MAT-100070"
+            "BKPF.BUDAT",
+            "BKPF.BLART",
+            "BKPF.BKTXT",
+            "BKPF.XBLNR",
+            "BKPF.BELNR"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "What can absorb humidity inside a package?",
-          "expected": "MAT-100096 MAT-100097 MAT-100098 MAT-100099 MAT-100100",
+          "question": "What is the business meaning of EKPO-MENGE?",
+          "expected": "EKPO.MENGE",
           "retrieved": [
-            "MAT-100100",
-            "MAT-100097",
-            "MAT-100099",
-            "MAT-100098",
-            "MAT-100096"
+            "EKPO.MENGE",
+            "EKPO.MEINS",
+            "EKKO.EKORG",
+            "EKPO.PEINH",
+            "EKKO.BUKRS"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "Which devices sense nearby metallic objects?",
-          "expected": "MAT-100086 MAT-100087 MAT-100088 MAT-100089 MAT-100090",
+          "question": "Which field represents safety stock?",
+          "expected": "MARC.EISBE",
           "retrieved": [
-            "MAT-100086",
-            "MAT-100089",
-            "MAT-100087",
-            "MAT-100090",
-            "MAT-100088"
+            "MARC.EISBE",
+            "MARD.WERKS",
+            "MARD.LGORT",
+            "BSEG.PRCTR",
+            "MARD.LFGJA"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "Show pumps for circulating coolant water",
-          "expected": "MAT-100016 MAT-100017 MAT-100018 MAT-100019 MAT-100020",
+          "question": "Where is the quantity awaiting quality approval stored?",
+          "expected": "MARD.INSME",
           "retrieved": [
-            "MAT-100020",
-            "MAT-100017",
-            "MAT-100019",
-            "MAT-100016",
-            "MAT-100018"
+            "MARD.INSME",
+            "MARD.LABST",
+            "MARD.LGPBE",
+            "MARD.LFMON",
+            "MARD.MATNR"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "What can I use to read pressure on a boiler?",
-          "expected": "MAT-100051 MAT-100052 MAT-100053 MAT-100054 MAT-100055",
+          "question": "Which field identifies the supplier on a purchase order header?",
+          "expected": "EKKO.LIFNR",
           "retrieved": [
-            "MAT-100054",
-            "MAT-100052",
-            "MAT-100055",
-            "MAT-100053",
-            "MAT-100051"
+            "EKKO.LIFNR",
+            "EKKO.BSART",
+            "EKKO.EKGRP",
+            "EKKO.EBELN",
+            "EKKO.INCO1"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
+        },
+        {
+          "question": "Find the price per pricing unit on a sales order line",
+          "expected": "VBAP.NETPR",
+          "retrieved": [
+            "VBAP.NETPR",
+            "VBAP.NETWR",
+            "EKPO.NETPR",
+            "VBAP.VRKME",
+            "EKPO.NETWR"
+          ],
+          "hit": 1,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "question": "Which field holds the buyer's external order reference?",
+          "expected": "VBAK.BSTNK",
+          "retrieved": [
+            "VBAK.BSTNK",
+            "BKPF.XBLNR",
+            "EKKO.BSART",
+            "EKPO.WERKS",
+            "EKPO.MATNR"
+          ],
+          "hit": 1,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "question": "Where is the customer ZIP code?",
+          "expected": "KNA1.PSTLZ",
+          "retrieved": [
+            "KNA1.PSTLZ",
+            "KNA1.ORT01",
+            "KNA1.STRAS",
+            "KNA1.LAND1",
+            "KNA1.REGIO"
+          ],
+          "hit": 1,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "question": "How do I find the general ledger account of a posting?",
+          "expected": "BSEG.HKONT",
+          "retrieved": [
+            "BSEG.HKONT",
+            "BSEG.SHKZG",
+            "BKPF.BUDAT",
+            "BSEG.WRBTR",
+            "BSEG.DMBTR"
+          ],
+          "hit": 1,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "question": "Which amount is expressed in company code currency?",
+          "expected": "BSEG.DMBTR",
+          "retrieved": [
+            "BSEG.DMBTR",
+            "BSEG.WRBTR",
+            "EKPO.NETWR",
+            "EKKO.WAERS",
+            "EKKO.BUKRS"
+          ],
+          "hit": 1,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "question": "Find the mass of the product without its packaging",
+          "expected": "MARA.NTGEW",
+          "retrieved": [
+            "MARA.BRGEW",
+            "MARA.NTGEW",
+            "MARA.GEWEI",
+            "MARA.MEINS",
+            "EKPO.MENGE"
+          ],
+          "hit": 1,
+          "recall": 1.0,
+          "rr": 0.5
+        },
+        {
+          "question": "What does NETWR represent in sales and purchasing?",
+          "expected": "VBAK.NETWR VBAP.NETWR EKPO.NETWR",
+          "retrieved": [
+            "EKPO.NETWR",
+            "EKPO.NETPR",
+            "VBAP.NETPR",
+            "VBAK.NETWR",
+            "VBAP.NETWR"
+          ],
+          "hit": 1,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "question": "Compare BKPF-BLDAT and BKPF-BUDAT",
+          "expected": "BKPF.BLDAT BKPF.BUDAT",
+          "retrieved": [
+            "BKPF.BUDAT",
+            "BKPF.BLDAT",
+            "BKPF.BLART",
+            "BKPF.BELNR",
+            "BKPF.XBLNR"
+          ],
+          "hit": 1,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "question": "Which fields identify the purchasing document in both header and item tables?",
+          "expected": "EKKO.EBELN EKPO.EBELN",
+          "retrieved": [
+            "EKKO.BSART",
+            "EKKO.EKGRP",
+            "EKKO.EBELN",
+            "EKKO.BUKRS",
+            "EKKO.BEDAT"
+          ],
+          "hit": 1,
+          "recall": 0.5,
+          "rr": 0.3333333333333333
         }
       ]
     },
     "Hybrid": {
       "mean": {
         "hit": 1,
-        "recall": 0.96,
+        "recall": 0.9666666666666667,
         "rr": 0.9333333333333333
       },
       "cases": [
         {
-          "question": "What is the price of MAT-100003?",
-          "expected": "MAT-100003",
+          "question": "What does MARA-MATNR mean?",
+          "expected": "MARA.MATNR",
           "retrieved": [
-            "MAT-100003",
-            "MAT-100059",
-            "MAT-100058",
-            "MAT-100056",
-            "MAT-100060"
+            "MARA.MATNR",
+            "MARD.MATNR",
+            "EKPO.MATNR",
+            "MARC.MATNR",
+            "VBAP.MATNR"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "Which plant stocks MAT-100071?",
-          "expected": "MAT-100071",
+          "question": "Explain BKPF.BUDAT",
+          "expected": "BKPF.BUDAT",
           "retrieved": [
-            "MAT-100071",
-            "MAT-100028",
-            "MAT-100060",
-            "MAT-100058",
-            "MAT-100059"
+            "BKPF.BUDAT",
+            "BKPF.BLART",
+            "BKPF.BKTXT",
+            "BKPF.WAERS",
+            "BKPF.GJAHR"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "Show lead time for MAT-100094",
-          "expected": "MAT-100094",
+          "question": "What is the business meaning of EKPO-MENGE?",
+          "expected": "EKPO.MENGE",
           "retrieved": [
-            "MAT-100094",
-            "MAT-100060",
-            "MAT-100058",
-            "MAT-100059",
-            "MAT-100057"
+            "EKPO.MENGE",
+            "EKPO.MEINS",
+            "EKPO.PEINH",
+            "EKPO.WERKS",
+            "EKKO.LIFNR"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "Do we have a 6204 ball bearing?",
-          "expected": "MAT-100003",
+          "question": "Which field represents safety stock?",
+          "expected": "MARC.EISBE",
           "retrieved": [
-            "MAT-100001",
-            "MAT-100003",
-            "MAT-100002",
-            "MAT-100004",
-            "MAT-100005"
+            "MARC.EISBE",
+            "MARD.WERKS",
+            "MARD.LGORT",
+            "MARD.LFGJA",
+            "MARD.LFMON"
+          ],
+          "hit": 1,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "question": "Where is the quantity awaiting quality approval stored?",
+          "expected": "MARD.INSME",
+          "retrieved": [
+            "MARD.INSME",
+            "MARD.LGPBE",
+            "MARD.LABST",
+            "MARD.UMLME",
+            "VBAP.KWMENG"
+          ],
+          "hit": 1,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "question": "Which field identifies the supplier on a purchase order header?",
+          "expected": "EKKO.LIFNR",
+          "retrieved": [
+            "EKKO.LIFNR",
+            "EKKO.BSART",
+            "EKKO.EBELN",
+            "EKKO.INCO1",
+            "EKPO.MATNR"
+          ],
+          "hit": 1,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "question": "Find the price per pricing unit on a sales order line",
+          "expected": "VBAP.NETPR",
+          "retrieved": [
+            "VBAP.NETPR",
+            "EKPO.NETPR",
+            "VBAP.VRKME",
+            "EKPO.PEINH",
+            "VBAP.NETWR"
+          ],
+          "hit": 1,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "question": "Which field holds the buyer's external order reference?",
+          "expected": "VBAK.BSTNK",
+          "retrieved": [
+            "VBAK.BSTNK",
+            "BKPF.XBLNR",
+            "EKKO.EKGRP",
+            "EKKO.BSART",
+            "EKPO.MATNR"
+          ],
+          "hit": 1,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "question": "Where is the customer ZIP code?",
+          "expected": "KNA1.PSTLZ",
+          "retrieved": [
+            "KNA1.PSTLZ",
+            "KNA1.ORT01",
+            "KNA1.LAND1",
+            "KNA1.REGIO",
+            "KNA1.STRAS"
+          ],
+          "hit": 1,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "question": "How do I find the general ledger account of a posting?",
+          "expected": "BSEG.HKONT",
+          "retrieved": [
+            "BSEG.HKONT",
+            "BSEG.SHKZG",
+            "BKPF.BUDAT",
+            "BSEG.WRBTR",
+            "BSEG.DMBTR"
+          ],
+          "hit": 1,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "question": "Which amount is expressed in company code currency?",
+          "expected": "BSEG.DMBTR",
+          "retrieved": [
+            "BSEG.DMBTR",
+            "BSEG.WRBTR",
+            "EKPO.NETWR",
+            "BKPF.WAERS",
+            "EKKO.WAERS"
+          ],
+          "hit": 1,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "question": "Find the mass of the product without its packaging",
+          "expected": "MARA.NTGEW",
+          "retrieved": [
+            "MARA.BRGEW",
+            "MARA.NTGEW",
+            "MARC.PLIFZ",
+            "MARD.MATNR",
+            "EKPO.MATNR"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 0.5
         },
         {
-          "question": "Find a DN40 stainless ball valve",
-          "expected": "MAT-100009",
+          "question": "What does NETWR represent in sales and purchasing?",
+          "expected": "VBAK.NETWR VBAP.NETWR EKPO.NETWR",
           "retrieved": [
-            "MAT-100009",
-            "MAT-100007",
-            "MAT-100006",
-            "MAT-100008",
-            "MAT-100010"
+            "EKPO.NETWR",
+            "VBAP.NETWR",
+            "VBAK.NETWR",
+            "MARA.MATKL",
+            "BSEG.DMBTR"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "Which induction motor is rated 2.2 kW?",
-          "expected": "MAT-100013",
+          "question": "Compare BKPF-BLDAT and BKPF-BUDAT",
+          "expected": "BKPF.BLDAT BKPF.BUDAT",
           "retrieved": [
-            "MAT-100013",
-            "MAT-100011",
-            "MAT-100012",
-            "MAT-100014",
-            "MAT-100015"
+            "BKPF.BUDAT",
+            "BKPF.BLDAT",
+            "BKPF.BELNR",
+            "BKPF.BLART",
+            "BKPF.BKTXT"
           ],
           "hit": 1,
           "recall": 1.0,
           "rr": 1.0
         },
         {
-          "question": "Need a 5 micron filter cartridge",
-          "expected": "MAT-100027",
+          "question": "Which fields identify the purchasing document in both header and item tables?",
+          "expected": "EKKO.EBELN EKPO.EBELN",
           "retrieved": [
-            "MAT-100027",
-            "MAT-100028",
-            "MAT-100029",
-            "MAT-100026",
-            "MAT-100030"
+            "EKKO.EKGRP",
+            "EKKO.EBELN",
+            "EKKO.BUKRS",
+            "EKKO.BSART",
+            "EKKO.BEDAT"
           ],
           "hit": 1,
-          "recall": 1.0,
-          "rr": 1.0
-        },
-        {
-          "question": "Price of ISO VG 46 hydraulic oil?",
-          "expected": "MAT-100044",
-          "retrieved": [
-            "MAT-100044",
-            "MAT-100042",
-            "MAT-100041",
-            "MAT-100043",
-            "MAT-100045"
-          ],
-          "hit": 1,
-          "recall": 1.0,
-          "rr": 1.0
-        },
-        {
-          "question": "What is the stock for a 24VDC solenoid valve?",
-          "expected": "MAT-100082",
-          "retrieved": [
-            "MAT-100082",
-            "MAT-100081",
-            "MAT-100083",
-            "MAT-100084",
-            "MAT-100085"
-          ],
-          "hit": 1,
-          "recall": 1.0,
-          "rr": 1.0
-        },
-        {
-          "question": "Find M12 hex head bolts",
-          "expected": "MAT-100034",
-          "retrieved": [
-            "MAT-100034",
-            "MAT-100031",
-            "MAT-100033",
-            "MAT-100032",
-            "MAT-100035"
-          ],
-          "hit": 1,
-          "recall": 1.0,
-          "rr": 1.0
-        },
-        {
-          "question": "How can I protect hands from cuts?",
-          "expected": "MAT-100066 MAT-100067 MAT-100068 MAT-100069 MAT-100070",
-          "retrieved": [
-            "MAT-100067",
-            "MAT-100068",
-            "MAT-100069",
-            "MAT-100066",
-            "MAT-100070"
-          ],
-          "hit": 1,
-          "recall": 1.0,
-          "rr": 1.0
-        },
-        {
-          "question": "What can absorb humidity inside a package?",
-          "expected": "MAT-100096 MAT-100097 MAT-100098 MAT-100099 MAT-100100",
-          "retrieved": [
-            "MAT-100060",
-            "MAT-100100",
-            "MAT-100059",
-            "MAT-100097",
-            "MAT-100058"
-          ],
-          "hit": 1,
-          "recall": 0.4,
+          "recall": 0.5,
           "rr": 0.5
-        },
-        {
-          "question": "Which devices sense nearby metallic objects?",
-          "expected": "MAT-100086 MAT-100087 MAT-100088 MAT-100089 MAT-100090",
-          "retrieved": [
-            "MAT-100086",
-            "MAT-100089",
-            "MAT-100087",
-            "MAT-100090",
-            "MAT-100088"
-          ],
-          "hit": 1,
-          "recall": 1.0,
-          "rr": 1.0
-        },
-        {
-          "question": "Show pumps for circulating coolant water",
-          "expected": "MAT-100016 MAT-100017 MAT-100018 MAT-100019 MAT-100020",
-          "retrieved": [
-            "MAT-100020",
-            "MAT-100017",
-            "MAT-100016",
-            "MAT-100018",
-            "MAT-100019"
-          ],
-          "hit": 1,
-          "recall": 1.0,
-          "rr": 1.0
-        },
-        {
-          "question": "What can I use to read pressure on a boiler?",
-          "expected": "MAT-100051 MAT-100052 MAT-100053 MAT-100054 MAT-100055",
-          "retrieved": [
-            "MAT-100055",
-            "MAT-100054",
-            "MAT-100052",
-            "MAT-100051",
-            "MAT-100053"
-          ],
-          "hit": 1,
-          "recall": 1.0,
-          "rr": 1.0
         }
       ]
     }

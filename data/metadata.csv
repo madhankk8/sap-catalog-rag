@@ -1,0 +1,101 @@
+table,field,module,entity,business_name,definition,data_type,example
+MARA,MATNR,MM,General material data,Material number,Identifies a product across plants and storage locations.,CHAR,M-1042
+MARA,MTART,MM,General material data,Material type,Classifies a material for processing such as raw material or finished product.,CHAR,ROH
+MARA,MATKL,MM,General material data,Material group,Groups similar products for spend reporting and purchasing analysis.,CHAR,FASTENERS
+MARA,MEINS,MM,General material data,Base unit of measure,Unit used to manage material inventory quantities.,UNIT,EA
+MARA,BRGEW,MM,General material data,Gross weight,Mass of a product including its packaging.,QUAN,12.5
+MARA,NTGEW,MM,General material data,Net weight,Mass of a product excluding packaging.,QUAN,11.8
+MARA,GEWEI,MM,General material data,Weight unit,Unit for gross and net material weights.,UNIT,KG
+MARA,ERSDA,MM,General material data,Material creation date,Day the material master record was first created.,DATS,20250401
+MARA,MSTAE,MM,General material data,Cross-plant material status,Restricts how the product may be used across all plants.,CHAR,01
+MARA,BISMT,MM,General material data,Old material number,Legacy product identifier used before migration.,CHAR,LEG-42
+MARC,MATNR,MM,Plant material planning,Plant material number,Identifies the product whose planning settings apply at this plant.,CHAR,M-1042
+MARC,WERKS,MM,Plant material planning,Planning plant,Identifies the site where this material is planned.,CHAR,P100
+MARC,DISMM,MM,Plant material planning,MRP type,Determines the material requirements planning procedure.,CHAR,PD
+MARC,DISPO,MM,Plant material planning,MRP controller,Identifies the planner responsible for material replenishment.,CHAR,A01
+MARC,BESKZ,MM,Plant material planning,Procurement type,Indicates in-house production or external purchasing for a material.,CHAR,F
+MARC,PLIFZ,MM,Plant material planning,Planned delivery time,Expected number of calendar days to procure the product externally.,DEC,14
+MARC,EISBE,MM,Plant material planning,Safety stock,Buffer quantity held to protect against supply or demand fluctuations.,QUAN,50
+MARC,MINBE,MM,Plant material planning,Reorder point,Inventory threshold that triggers replenishment planning.,QUAN,120
+MARC,DISLS,MM,Plant material planning,Lot sizing procedure,Determines how planning calculates the replenishment batch size.,CHAR,EX
+MARC,WEBAZ,MM,Plant material planning,Goods receipt processing time,Working days needed after receipt before stock becomes available.,DEC,2
+MARD,MATNR,MM,Storage location inventory,Inventory material number,Identifies the product counted at a storage location.,CHAR,M-1042
+MARD,WERKS,MM,Storage location inventory,Inventory plant,Identifies the site holding storage location stock.,CHAR,P100
+MARD,LGORT,MM,Storage location inventory,Storage location,Identifies a stock holding area within a plant.,CHAR,A010
+MARD,LABST,MM,Storage location inventory,Unrestricted-use stock,Quantity available for normal consumption at a storage location.,QUAN,240
+MARD,INSME,MM,Storage location inventory,Quality inspection stock,Quantity waiting for quality approval at a storage location.,QUAN,18
+MARD,SPEME,MM,Storage location inventory,Blocked stock,Quantity prevented from normal use at a storage location.,QUAN,6
+MARD,UMLME,MM,Storage location inventory,Stock in transfer,Quantity moving between storage locations within the plant.,QUAN,20
+MARD,LGPBE,MM,Storage location inventory,Storage bin,Physical shelf or bin where the product is kept.,CHAR,B-12
+MARD,LFGJA,MM,Storage location inventory,Inventory fiscal year,Current fiscal year for the location stock period.,NUMC,2025
+MARD,LFMON,MM,Storage location inventory,Inventory posting period,Current accounting period for storage location stock.,NUMC,04
+EKKO,EBELN,MM,Purchasing document header,Purchasing document number,Identifies the purchase order at header level.,CHAR,4500000123
+EKKO,BUKRS,MM,Purchasing document header,Purchasing company code,Legal accounting unit responsible for the purchasing document.,CHAR,C100
+EKKO,BSART,MM,Purchasing document header,Purchasing document type,Classifies the order such as a standard purchase order.,CHAR,NB
+EKKO,LIFNR,MM,Purchasing document header,Order supplier,Vendor number of the party supplying the purchase order.,CHAR,V1007
+EKKO,EKORG,MM,Purchasing document header,Purchasing organization,Unit negotiating procurement terms with suppliers.,CHAR,O100
+EKKO,EKGRP,MM,Purchasing document header,Purchasing group,Buyer team responsible for the purchasing document.,CHAR,B01
+EKKO,WAERS,MM,Purchasing document header,Purchase order currency,Currency used for amounts in the purchasing document.,CUKY,USD
+EKKO,BEDAT,MM,Purchasing document header,Purchasing document date,Date assigned to the purchase order header.,DATS,20250402
+EKKO,ZTERM,MM,Purchasing document header,Supplier payment terms,Key controlling due dates and discounts on the purchase order.,CHAR,Z030
+EKKO,INCO1,MM,Purchasing document header,Incoterms classification,Trade term allocating shipping responsibilities on a purchase order.,CHAR,FOB
+EKPO,EBELN,MM,Purchase order item,Item purchasing document number,Links a purchase order line to its header.,CHAR,4500000123
+EKPO,EBELP,MM,Purchase order item,Purchase order item number,Identifies a line within a purchasing document.,NUMC,00010
+EKPO,MATNR,MM,Purchase order item,Ordered material number,Product identifier on the purchase order line.,CHAR,M-1042
+EKPO,TXZ01,MM,Purchase order item,Purchase order short text,Brief description of the item being purchased.,CHAR,Steel bolt
+EKPO,WERKS,MM,Purchase order item,Receiving plant,Site that will receive the ordered goods.,CHAR,P100
+EKPO,MENGE,MM,Purchase order item,Purchase order quantity,Number of units ordered from the supplier on this line.,QUAN,150
+EKPO,MEINS,MM,Purchase order item,Order unit,Unit in which the purchase order item quantity is expressed.,UNIT,EA
+EKPO,NETPR,MM,Purchase order item,Net purchase price,Net amount charged per price unit for a purchase order item.,CURR,25.00
+EKPO,PEINH,MM,Purchase order item,Purchase price unit,Number of units covered by the quoted net purchase price.,DEC,10
+EKPO,NETWR,MM,Purchase order item,Purchase order item net value,Total net amount for the purchase order line in document currency.,CURR,375.00
+VBAK,VBELN,SD,Sales document header,Sales document number,Identifies the sales order at header level.,CHAR,0005000100
+VBAK,AUART,SD,Sales document header,Sales document type,Classifies the sales transaction such as a standard order.,CHAR,OR
+VBAK,VKORG,SD,Sales document header,Sales organization,Organizational unit responsible for selling goods or services.,CHAR,S100
+VBAK,VTWEG,SD,Sales document header,Distribution channel,Route used to sell products to customers.,CHAR,10
+VBAK,SPART,SD,Sales document header,Division,Product line responsible for the sales document.,CHAR,01
+VBAK,KUNNR,SD,Sales document header,Sold-to party,Customer number of the party placing the sales order.,CHAR,C2042
+VBAK,AUDAT,SD,Sales document header,Sales document date,Business date assigned to the customer order.,DATS,20250403
+VBAK,NETWR,SD,Sales document header,Sales order net value,Total net amount of the sales document before tax.,CURR,960.00
+VBAK,WAERK,SD,Sales document header,Sales document currency,Currency used for sales order amounts.,CUKY,USD
+VBAK,BSTNK,SD,Sales document header,Customer purchase order reference,External order number provided by the buyer.,CHAR,REF-203
+VBAP,VBELN,SD,Sales document item,Item sales document number,Links a sales order line to its header.,CHAR,0005000100
+VBAP,POSNR,SD,Sales document item,Sales item number,Identifies a line within a sales document.,NUMC,000010
+VBAP,MATNR,SD,Sales document item,Sold material number,Product identifier on the sales order line.,CHAR,M-1042
+VBAP,ARKTX,SD,Sales document item,Sales item description,Short text describing the product sold to the customer.,CHAR,Steel bolt
+VBAP,KWMENG,SD,Sales document item,Sales order quantity,Cumulative quantity requested by the customer in sales units.,QUAN,80
+VBAP,VRKME,SD,Sales document item,Sales unit,Unit used to express the sales order line quantity.,UNIT,EA
+VBAP,NETWR,SD,Sales document item,Sales item net value,Net amount for a single sales order line.,CURR,960.00
+VBAP,NETPR,SD,Sales document item,Net sales price,Sales price per pricing unit for the customer order item.,CURR,12.00
+VBAP,WERKS,SD,Sales document item,Delivering plant,Site fulfilling the sales order item.,CHAR,P100
+VBAP,PSTYV,SD,Sales document item,Sales item category,Controls how the sales line is processed for delivery and billing.,CHAR,TAN
+BKPF,BUKRS,FI,Accounting document header,Accounting company code,Identifies the legal entity whose books contain the financial document.,CHAR,C100
+BKPF,BELNR,FI,Accounting document header,Accounting document number,Identifies a journal entry within company code and fiscal year.,CHAR,1900000021
+BKPF,GJAHR,FI,Accounting document header,Accounting fiscal year,Financial year assigned to the journal entry.,NUMC,2025
+BKPF,BLART,FI,Accounting document header,Accounting document type,Classifies the journal entry such as a vendor invoice.,CHAR,KR
+BKPF,BLDAT,FI,Accounting document header,Document date,Date printed on the original source document such as an invoice.,DATS,20250404
+BKPF,BUDAT,FI,Accounting document header,Posting date,Determines the accounting period when the transaction affects the ledger.,DATS,20250407
+BKPF,CPUDT,FI,Accounting document header,Entry date,Day the financial document was entered into the system.,DATS,20250408
+BKPF,WAERS,FI,Accounting document header,Accounting document currency,Currency in which the journal entry was recorded.,CUKY,EUR
+BKPF,XBLNR,FI,Accounting document header,Reference document number,External reference such as the supplier invoice number.,CHAR,INV-024
+BKPF,BKTXT,FI,Accounting document header,Document header text,Short note describing the entire accounting entry.,CHAR,April supplies
+BSEG,BUZEI,FI,Accounting line item,Accounting line number,Sequence number of a posting within a financial document.,NUMC,001
+BSEG,HKONT,FI,Accounting line item,General ledger account,Account to which the journal entry line is posted.,CHAR,0000400100
+BSEG,SHKZG,FI,Accounting line item,Debit credit indicator,Shows which side of the account receives the posting.,CHAR,S
+BSEG,DMBTR,FI,Accounting line item,Amount in local currency,Value of the posting in company code currency.,CURR,110.00
+BSEG,WRBTR,FI,Accounting line item,Amount in document currency,Value of the posting in the transaction currency.,CURR,100.00
+BSEG,KOSTL,FI,Accounting line item,Cost center,Organizational unit responsible for the expense on the posting.,CHAR,CC120
+BSEG,PRCTR,FI,Accounting line item,Profit center,Management accounting unit used to analyze profitability.,CHAR,PC110
+BSEG,SGTXT,FI,Accounting line item,Line item text,Free text explaining an individual accounting posting.,CHAR,Packaging
+BSEG,AUGDT,FI,Accounting line item,Clearing date,Day the outstanding financial item was settled or cleared.,DATS,20250501
+BSEG,ZUONR,FI,Accounting line item,Assignment number,Reference used to group and sort accounting line items.,CHAR,APR-10
+KNA1,KUNNR,SD,General customer data,Customer number,Unique identifier of a customer master record.,CHAR,C2042
+KNA1,NAME1,SD,General customer data,Customer name,First name line of the customer organization.,CHAR,Example Works
+KNA1,LAND1,SD,General customer data,Customer country,Country key of the customer address.,CHAR,US
+KNA1,ORT01,SD,General customer data,Customer city,Town or city in the customer address.,CHAR,Exampleton
+KNA1,PSTLZ,SD,General customer data,Customer postal code,ZIP or postal code for the customer address.,CHAR,00000
+KNA1,REGIO,SD,General customer data,Customer region,State or province of the customer address.,CHAR,TX
+KNA1,STRAS,SD,General customer data,Customer street,Street and house number in the customer address.,CHAR,1 Example Lane
+KNA1,SPRAS,SD,General customer data,Customer language,Language key used for customer correspondence.,LANG,E
+KNA1,KTOKD,SD,General customer data,Customer account group,Classification controlling customer master maintenance and numbering.,CHAR,Z001
+KNA1,LOEVM,SD,General customer data,Central deletion flag,Indicates a customer marked for deletion across the client.,CHAR,X

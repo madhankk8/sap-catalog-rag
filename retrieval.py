@@ -1,9 +1,10 @@
-"""One LangChain document per material, with swappable vector search."""
+"""One LangChain document per field mapping, with swappable vector search."""
 
 import csv
 import hashlib
 import os
 import re
+import time
 from functools import lru_cache
 
 import numpy as np
@@ -12,24 +13,22 @@ from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 from rank_bm25 import BM25Okapi
 
-from generate import PATH
+from generate import FIELDS, PATH, TABLES
 
-load_dotenv()
+load_dotenv(PATH.parents[1] / ".env", override=False)
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 REV = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 MODES = ("BM25", "Dense", "Hybrid")
-FIELDS = [
-    "material_id",
-    "description",
-    "specification",
-    "application",
-    "material_type",
-    "plant",
-    "unit",
-    "price_usd",
-    "stock",
-    "lead_days",
-]
+INDEX = "sap-catalog-week2"
+REFERENCE = re.compile(r"\b([A-Z][A-Z0-9]{2,9})[.-]([A-Z][A-Z0-9_]{1,29})\b")
+
+
+def references(query):
+    return {
+        f"{t}.{f}"
+        for t, f in REFERENCE.findall(query.upper())
+        if f"{t}.{f}" in query or f"{t}-{f}" in query or t in TABLES
+    }
 
 
 def documents(path=PATH):
@@ -42,16 +41,12 @@ def documents(path=PATH):
             if None in row or not all(v and v.strip() for v in row.values()):
                 raise ValueError(f"Incomplete row {reader.line_num}")
             data = {k: " ".join(v.split()) for k, v in row.items()}
-            for key in ("material_id", "plant", "unit", "material_type"):
+            for key in ("table", "field", "module", "data_type"):
                 data[key] = data[key].upper()
-            mid = data["material_id"]
-            if not re.fullmatch(r"MAT-\d{6}", mid) or mid in docs:
-                raise ValueError(f"Invalid or duplicate ID {mid}")
-            if not re.fullmatch(r"\d+\.\d{2}", data["price_usd"]) or any(
-                not data[k].isdecimal() for k in ("stock", "lead_days")
-            ):
-                raise ValueError(f"Invalid numeric data for {mid}")
-            content = "\n".join(f"{k}: {v}" for k, v in data.items())
+            mid = f"{data['table']}.{data['field']}"
+            if not REFERENCE.fullmatch(mid) or mid in docs:
+                raise ValueError(f"Invalid or duplicate field {mid}")
+            content = f"{mid} | {data['business_name']} | {data['entity']} ({data['module']})\n{data['definition']}\nType {data['data_type']} | Example {data['example']}"
             docs[mid] = Document(id=mid, page_content=content, metadata=data)
     return docs
 
@@ -106,7 +101,7 @@ def encoder():
 
 
 def tokens(text):
-    return re.findall(r"mat-\d+|[a-z]+\d+[a-z]*|\d+(?:\.\d+)?|[a-z]+", text.lower())
+    return re.findall(r"[a-z0-9_]+", text.lower())
 
 
 def fuse(*lists, lexical_weight=1):
@@ -119,19 +114,13 @@ def fuse(*lists, lexical_weight=1):
     return sorted(scores.items(), key=lambda item: -item[1])
 
 
-def pinecone_index(create=False):
-    from pinecone import Pinecone, ServerlessSpec
+def pinecone_index():
+    from pinecone import Pinecone
 
+    if os.getenv("PINECONE_INDEX", INDEX) != INDEX:
+        raise ValueError("Expected existing index sap-catalog-week2")
     pc = Pinecone(api_key=os.environ["PINECONE_API_KEY"])
-    name = os.getenv("PINECONE_INDEX", "sap-catalog-week2")
-    if create and not pc.has_index(name):
-        pc.create_index(
-            name=name,
-            dimension=384,
-            metric="cosine",
-            spec=ServerlessSpec(cloud="aws", region="us-east-1"),
-        )
-    info = pc.describe_index(name)
+    info = pc.describe_index(INDEX)
     if info.dimension != 384 or info.metric != "cosine":
         raise ValueError("Expected a 384-dimensional cosine index")
     return pc.Index(host=info.host)
@@ -143,7 +132,7 @@ class Catalog:
         self.ids = list(self.docs)
         self.texts = [d.page_content for d in self.docs.values()]
         self.namespace = (
-            "week2-"
+            "sap-metadata-v1-"
             + hashlib.sha256((REV + "\n".join(self.texts)).encode()).hexdigest()[:16]
         )
         self.bm25 = BM25Okapi([tokens(t) for t in self.texts])
@@ -152,15 +141,25 @@ class Catalog:
         self.index = None
 
     def ingest(self):
-        index = pinecone_index(create=True)
+        index = pinecone_index()
         vectors = encoder().embed_documents(self.texts)
-        return index.upsert(
+        count = index.upsert(
             namespace=self.namespace,
             vectors=[
                 {"id": mid, "values": v, "metadata": self.docs[mid].metadata}
                 for mid, v in zip(self.ids, vectors, strict=True)
             ],
         ).upserted_count
+        if count != len(self.ids):
+            raise RuntimeError("Incomplete metadata upsert")
+        for _ in range(30):
+            result = index.fetch(ids=self.ids, namespace=self.namespace)
+            if set(result.vectors) == set(self.ids):
+                return count
+            time.sleep(2)
+        raise RuntimeError(
+            "Metadata upsert acknowledged but not yet visible. Retry verification."
+        )
 
     def dense(self, query, k):
         vector = encoder().embed_query(query)
@@ -168,8 +167,12 @@ class Catalog:
             if self.index is None:
                 self.index = pinecone_index()
             result = self.index.query(vector=vector, top_k=k, namespace=self.namespace)
-            if not result.matches:
-                raise RuntimeError("Empty namespace. Run ingestion first.")
+            if len(result.matches) < min(k, len(self.docs)) or any(
+                m.id not in self.docs for m in result.matches
+            ):
+                raise RuntimeError(
+                    "Metadata namespace incomplete. Verify ingestion and retry."
+                )
             return [(m.id, m.score) for m in result.matches if m.id in self.docs]
         if self.matrix is None:
             self.matrix = np.array(encoder().embed_documents(self.texts))
@@ -191,15 +194,15 @@ class Catalog:
         semantic = self.dense(query, depth)
         if mode == "Dense":
             return semantic
-        ranked = fuse(
-            lexical, semantic, lexical_weight=3 if re.search(r"\d", query) else 1
-        )
-        # Material numbers are unique keys. Reserve a place even outside both pools.
-        scores = dict(ranked)
-        for token in tokens(query):
-            mid = token.upper()
-            if mid in self.docs:
+        scores = dict(fuse(lexical, semantic))
+        # A table-qualified reference is unique. A bare field may span tables.
+        requested = references(query)
+        words = set(tokens(query))
+        for mid, doc in self.docs.items():
+            if mid in requested:
                 scores[mid] = 1 + scores.get(mid, 0)
+            elif doc.metadata["field"].lower() in words:
+                scores[mid] = 0.1 + scores.get(mid, 0)
         return sorted(scores.items(), key=lambda pair: -pair[1])[:k]
 
 

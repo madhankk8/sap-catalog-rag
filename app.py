@@ -5,7 +5,7 @@ import streamlit as st
 from assistant import answer
 from retrieval import MODES, Catalog
 
-st.set_page_config(page_title="SAP Catalog Intelligence", page_icon="📦")
+st.set_page_config(page_title="SAP Metadata", page_icon="📖")
 
 
 @st.cache_resource
@@ -34,16 +34,21 @@ with st.sidebar:
             st.caption("Langfuse tracing enabled.")
     else:
         st.info(
-            "Local lookup · Enter a material ID or a full description and specification. "
+            "Local lookup · Enter a field such as MARA-MATNR or a business name such as Safety stock. "
             "Add an OpenRouter key for natural language answers."
         )
     if st.button("Clear conversation", use_container_width=True):
         st.session_state.turns = []
 
 catalog = load_catalog(backend)
-st.markdown(":green[**MATERIAL MASTER**]　 /　 WEEK 02")
-st.title("SAP Catalog Intelligence Assistant")
-st.caption("100 synthetic materials　 ·　 3 plants　 ·　 Prices in USD")
+st.markdown(":green[**DATA DICTIONARY**]　 /　 WEEK 02")
+st.title("SAP Metadata Mapper")
+st.write(
+    "Translate SAP field codes into business definitions or find the field behind a business term."
+)
+st.caption("100 field mappings　 ·　 10 SAP tables　 ·　 MM / SD / FI")
+if backend == "Pinecone" and mode != "BM25":
+    st.sidebar.caption(f"Metadata namespace · {catalog.namespace}")
 turns = st.session_state.setdefault("turns", [])
 
 
@@ -57,7 +62,7 @@ def display(turn):
             for rank, (mid, score) in enumerate(turn["hits"], 1):
                 row = catalog.docs[mid].metadata
                 st.markdown(
-                    f"**{rank}. {mid}**　{row['description']} · {row['specification']}"
+                    f"**{rank}. {mid}**　{row['business_name']} · {row['entity']}"
                 )
                 st.caption(f"Retrieval score {score:.5f}")
                 st.json(row, expanded=True)
@@ -65,15 +70,17 @@ def display(turn):
 
 for turn in turns:
     display(turn)
-question = st.chat_input("Ask about a material, price or lead time…", max_chars=500)
+question = st.chat_input(
+    "Enter a field code or describe a business concept…", max_chars=500
+)
 if not turns:
     st.subheader("Try a lookup")
     for col, (label, sample) in zip(
         st.columns(3),
         [
-            ("Unit price", "What is the price of MAT-100003?"),
-            ("Stock by plant", "Show stock for MAT-100082"),
-            ("Lead time", "Lead time for stainless ball valve DN40"),
+            ("Explain MATNR", "What does MARA-MATNR mean?"),
+            ("Find safety stock", "Which field represents safety stock?"),
+            ("Compare dates", "Compare BKPF-BLDAT and BKPF-BUDAT"),
         ],
     ):
         if col.button(label, use_container_width=True):
@@ -85,7 +92,7 @@ if question and question.strip():
         st.stop()
     stage = "retrieval"
     try:
-        with st.spinner("Checking material records…"):
+        with st.spinner("Matching field definitions…"):
             hits = catalog.search(question, mode, k)
             stage = "generation"
             result = answer(question, [catalog.docs[mid] for mid, _ in hits], online)

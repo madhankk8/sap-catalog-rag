@@ -1,4 +1,4 @@
-"""Evaluate ranked material IDs without calling a generator."""
+"""Evaluate ranked metadata IDs without calling a generator."""
 
 import argparse
 import csv

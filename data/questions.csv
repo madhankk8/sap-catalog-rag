@@ -1,16 +1,16 @@
 question,expected
-What is the price of MAT-100003?,MAT-100003
-Which plant stocks MAT-100071?,MAT-100071
-Show lead time for MAT-100094,MAT-100094
-Do we have a 6204 ball bearing?,MAT-100003
-Find a DN40 stainless ball valve,MAT-100009
-Which induction motor is rated 2.2 kW?,MAT-100013
-Need a 5 micron filter cartridge,MAT-100027
-Price of ISO VG 46 hydraulic oil?,MAT-100044
-What is the stock for a 24VDC solenoid valve?,MAT-100082
-Find M12 hex head bolts,MAT-100034
-How can I protect hands from cuts?,MAT-100066 MAT-100067 MAT-100068 MAT-100069 MAT-100070
-What can absorb humidity inside a package?,MAT-100096 MAT-100097 MAT-100098 MAT-100099 MAT-100100
-Which devices sense nearby metallic objects?,MAT-100086 MAT-100087 MAT-100088 MAT-100089 MAT-100090
-Show pumps for circulating coolant water,MAT-100016 MAT-100017 MAT-100018 MAT-100019 MAT-100020
-What can I use to read pressure on a boiler?,MAT-100051 MAT-100052 MAT-100053 MAT-100054 MAT-100055
+What does MARA-MATNR mean?,MARA.MATNR
+Explain BKPF.BUDAT,BKPF.BUDAT
+What is the business meaning of EKPO-MENGE?,EKPO.MENGE
+Which field represents safety stock?,MARC.EISBE
+Where is the quantity awaiting quality approval stored?,MARD.INSME
+Which field identifies the supplier on a purchase order header?,EKKO.LIFNR
+Find the price per pricing unit on a sales order line,VBAP.NETPR
+Which field holds the buyer's external order reference?,VBAK.BSTNK
+Where is the customer ZIP code?,KNA1.PSTLZ
+How do I find the general ledger account of a posting?,BSEG.HKONT
+Which amount is expressed in company code currency?,BSEG.DMBTR
+Find the mass of the product without its packaging,MARA.NTGEW
+What does NETWR represent in sales and purchasing?,VBAK.NETWR VBAP.NETWR EKPO.NETWR
+Compare BKPF-BLDAT and BKPF-BUDAT,BKPF.BLDAT BKPF.BUDAT
+Which fields identify the purchasing document in both header and item tables?,EKKO.EBELN EKPO.EBELN
