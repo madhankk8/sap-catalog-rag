@@ -1,6 +1,6 @@
 # Langfuse operations guide
 
-The application uses the Langfuse v3 SDK and the LangChain callback. Set the project’s regional base URL and credentials privately using the [setup instructions](../README.md#install-and-run). Restart Streamlit after changing the environment.
+The application uses the Langfuse v3 SDK and the LangChain callback. Set the project’s regional base URL and credentials privately using the [setup instructions](setup.md). Restart Streamlit after changing the environment.
 
 A trace begins at the query boundary, includes retrieval and generation stages, and closes before the final SDK flush. The online model invocation adds prompt, model and JSON parsing observations. An early rejection can finish without a model call.
 
@@ -28,3 +28,7 @@ The smoke command prints setting sources, recognized region, SDK versions, recor
 - **Recording** · A trace ID can exist for an unsampled span. Check the recorded flag, SDK tracing switch, sample rate and OpenTelemetry sampler.
 - **Export** · The smoke process observes the SDK's HTTP POST during the query and flush. A 2xx indicates HTTP acceptance. A returned flush alone cannot prove receipt. No observed POST warrants checking the recording flag, exporter transport and endpoint.
 - **Read-back** · The check allows time for indexing and tries the v2 observations endpoint when necessary. A 404 may be transient. For 401 or 403 verify project access, region and gateway policy. For 429 wait for quota to recover and use the existing ID. Authentication, permission and rate-limit failures stop polling. The v2 check requires matching trace IDs and the expected observations.
+
+## Hosted trace evidence
+
+[See the sanitized smoke trace and verification commands](setup.md#langfuse-observability).
