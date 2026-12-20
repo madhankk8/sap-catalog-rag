@@ -28,7 +28,7 @@ if ($LASTEXITCODE) { throw "Metadata ingestion failed" }
 & $python -m streamlit run app.py
 ```
 
-Expect 100 upserts in `sap-metadata-v1-849ffc95369ddfaf`. Select **Pinecone**, **Hybrid** and **Generate with OpenRouter**. Try **Compare dates** and expand the sources. A question about live stock levels should receive an insufficient-information response.
+Expect 100 upserts in `sap-metadata-v1-849ffc95369ddfaf`. Select **Pinecone**, **Hybrid** and **Generate with OpenRouter**. Try **Compare NETWR** and expand the sources. A question about live stock levels should receive an insufficient-information response.
 
 The app reads the repository's ignored `.env` without overriding existing process variables. Keep your current Pinecone and OpenRouter credentials. The default OpenRouter model is `openai/gpt-4o-mini`. An override must support JSON object responses. Existing Langfuse settings continue to work via `TRACE_LANGFUSE=true`, both Langfuse keys and the configured base URL. See [.env.example](.env.example) for variable names. Never commit credentials. Pinecone receives vectors and metadata. OpenRouter receives questions and retrieved mappings. Optional Langfuse tracing records generation prompts and responses. Service charges may apply.
 
@@ -57,3 +57,11 @@ For local comparison run `python evaluate.py --backend Local --k 5`. The [measur
 | Hybrid | 15/15 | 96.7% | 0.933 |
 
 A hit requires at least one expected field. Recall measures the fraction of expected fields retrieved per question. MRR averages the reciprocal rank of the first correct match with zero for misses. Hybrid put the first correct result slightly higher on average. On the purchasing header and item question both Dense and Hybrid found only one of the two expected fields. This small local benchmark measures retrieval, not generated answer accuracy or hosted performance. Service tests use mocks.
+
+## Bidirectional answer checks
+
+Ask **What does MARA-MATNR mean?** to translate a technical identifier. Try **Which SAP field represents safety stock?** or **Which field identifies the planner responsible for material replenishment?** to search by business name or description. Every mapping includes its technical field, business name, table, module, definition, data type and a source such as [MARC.DISPO].
+
+A bare code such as NETWR returns separate definitions for each matching table. Direct lookups can expand beyond the top-k setting to avoid hiding another table. Use VBAK.NETWR to narrow the lookup. Unknown codes and unsupported combinations such as MARA.EISBE return the insufficient-information message.
+
+The [20 answer cases](data/mapping_questions.csv) check the final citations and displayed values for technical queries, business names, descriptions, ambiguous codes and unknowns. Run the local check with `python evaluate_mapping.py`. The [saved results](evaluation-mapping.json) use local Hybrid search with generation off. The local description matcher requires a unique match on informative words. OpenRouter handles broader paraphrases. To evaluate hosted generation run `python evaluate_mapping.py --backend Pinecone --online` after configuring the services. This makes billable requests. A nonzero exit status indicates a failed case or execution error.

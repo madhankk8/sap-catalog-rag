@@ -1,0 +1,150 @@
+{
+  "backend": "Local",
+  "mode": "Hybrid",
+  "k": 5,
+  "openrouter": false,
+  "passed": 20,
+  "total": 20,
+  "cases": [
+    {
+      "direction": "technical",
+      "question": "What does MARA-MATNR mean?",
+      "expected": "MARA.MATNR",
+      "passed": true,
+      "answer": "**Business name** \u00b7 Material number  \n**Technical field** \u00b7 `MATNR`  \n**Table** \u00b7 `MARA` (General material data)  \n**Module** \u00b7 MM  \n**Definition** \u00b7 Identifies a product across plants and storage locations.  \n**Data type** \u00b7 `CHAR`  \n**Source** \u00b7 [MARA.MATNR]"
+    },
+    {
+      "direction": "technical",
+      "question": "Explain BKPF.BUDAT",
+      "expected": "BKPF.BUDAT",
+      "passed": true,
+      "answer": "**Business name** \u00b7 Posting date  \n**Technical field** \u00b7 `BUDAT`  \n**Table** \u00b7 `BKPF` (Accounting document header)  \n**Module** \u00b7 FI  \n**Definition** \u00b7 Determines the accounting period when the transaction affects the ledger.  \n**Data type** \u00b7 `DATS`  \n**Source** \u00b7 [BKPF.BUDAT]"
+    },
+    {
+      "direction": "technical",
+      "question": "What is the definition of EISBE?",
+      "expected": "MARC.EISBE",
+      "passed": true,
+      "answer": "**Business name** \u00b7 Safety stock  \n**Technical field** \u00b7 `EISBE`  \n**Table** \u00b7 `MARC` (Plant material planning)  \n**Module** \u00b7 MM  \n**Definition** \u00b7 Buffer quantity held to protect against supply or demand fluctuations.  \n**Data type** \u00b7 `QUAN`  \n**Source** \u00b7 [MARC.EISBE]"
+    },
+    {
+      "direction": "technical",
+      "question": "What does NETWR mean in VBAK?",
+      "expected": "VBAK.NETWR",
+      "passed": true,
+      "answer": "**Business name** \u00b7 Sales order net value  \n**Technical field** \u00b7 `NETWR`  \n**Table** \u00b7 `VBAK` (Sales document header)  \n**Module** \u00b7 SD  \n**Definition** \u00b7 Total net amount of the sales document before tax.  \n**Data type** \u00b7 `CURR`  \n**Source** \u00b7 [VBAK.NETWR]"
+    },
+    {
+      "direction": "technical",
+      "question": "Compare BKPF-BLDAT and BKPF-BUDAT",
+      "expected": "BKPF.BLDAT BKPF.BUDAT",
+      "passed": true,
+      "answer": "**Business name** \u00b7 Posting date  \n**Technical field** \u00b7 `BUDAT`  \n**Table** \u00b7 `BKPF` (Accounting document header)  \n**Module** \u00b7 FI  \n**Definition** \u00b7 Determines the accounting period when the transaction affects the ledger.  \n**Data type** \u00b7 `DATS`  \n**Source** \u00b7 [BKPF.BUDAT]\n\n---\n\n**Business name** \u00b7 Document date  \n**Technical field** \u00b7 `BLDAT`  \n**Table** \u00b7 `BKPF` (Accounting document header)  \n**Module** \u00b7 FI  \n**Definition** \u00b7 Date printed on the original source document such as an invoice.  \n**Data type** \u00b7 `DATS`  \n**Source** \u00b7 [BKPF.BLDAT]"
+    },
+    {
+      "direction": "business",
+      "question": "Which SAP field represents safety stock?",
+      "expected": "MARC.EISBE",
+      "passed": true,
+      "answer": "**Business name** \u00b7 Safety stock  \n**Technical field** \u00b7 `EISBE`  \n**Table** \u00b7 `MARC` (Plant material planning)  \n**Module** \u00b7 MM  \n**Definition** \u00b7 Buffer quantity held to protect against supply or demand fluctuations.  \n**Data type** \u00b7 `QUAN`  \n**Source** \u00b7 [MARC.EISBE]"
+    },
+    {
+      "direction": "business",
+      "question": "What is the technical field for material type?",
+      "expected": "MARA.MTART",
+      "passed": true,
+      "answer": "**Business name** \u00b7 Material type  \n**Technical field** \u00b7 `MTART`  \n**Table** \u00b7 `MARA` (General material data)  \n**Module** \u00b7 MM  \n**Definition** \u00b7 Classifies a material for processing such as raw material or finished product.  \n**Data type** \u00b7 `CHAR`  \n**Source** \u00b7 [MARA.MTART]"
+    },
+    {
+      "direction": "business",
+      "question": "Customer postal code",
+      "expected": "KNA1.PSTLZ",
+      "passed": true,
+      "answer": "**Business name** \u00b7 Customer postal code  \n**Technical field** \u00b7 `PSTLZ`  \n**Table** \u00b7 `KNA1` (General customer data)  \n**Module** \u00b7 SD  \n**Definition** \u00b7 ZIP or postal code for the customer address.  \n**Data type** \u00b7 `CHAR`  \n**Source** \u00b7 [KNA1.PSTLZ]"
+    },
+    {
+      "direction": "business",
+      "question": "Which field maps to posting date?",
+      "expected": "BKPF.BUDAT",
+      "passed": true,
+      "answer": "**Business name** \u00b7 Posting date  \n**Technical field** \u00b7 `BUDAT`  \n**Table** \u00b7 `BKPF` (Accounting document header)  \n**Module** \u00b7 FI  \n**Definition** \u00b7 Determines the accounting period when the transaction affects the ledger.  \n**Data type** \u00b7 `DATS`  \n**Source** \u00b7 [BKPF.BUDAT]"
+    },
+    {
+      "direction": "description",
+      "question": "Which field stores the buffer quantity held to protect against demand fluctuations?",
+      "expected": "MARC.EISBE",
+      "passed": true,
+      "answer": "**Business name** \u00b7 Safety stock  \n**Technical field** \u00b7 `EISBE`  \n**Table** \u00b7 `MARC` (Plant material planning)  \n**Module** \u00b7 MM  \n**Definition** \u00b7 Buffer quantity held to protect against supply or demand fluctuations.  \n**Data type** \u00b7 `QUAN`  \n**Source** \u00b7 [MARC.EISBE]"
+    },
+    {
+      "direction": "description",
+      "question": "Where is the quantity waiting for quality approval stored?",
+      "expected": "MARD.INSME",
+      "passed": true,
+      "answer": "**Business name** \u00b7 Quality inspection stock  \n**Technical field** \u00b7 `INSME`  \n**Table** \u00b7 `MARD` (Storage location inventory)  \n**Module** \u00b7 MM  \n**Definition** \u00b7 Quantity waiting for quality approval at a storage location.  \n**Data type** \u00b7 `QUAN`  \n**Source** \u00b7 [MARD.INSME]"
+    },
+    {
+      "direction": "description",
+      "question": "Which field identifies the planner responsible for material replenishment?",
+      "expected": "MARC.DISPO",
+      "passed": true,
+      "answer": "**Business name** \u00b7 MRP controller  \n**Technical field** \u00b7 `DISPO`  \n**Table** \u00b7 `MARC` (Plant material planning)  \n**Module** \u00b7 MM  \n**Definition** \u00b7 Identifies the planner responsible for material replenishment.  \n**Data type** \u00b7 `CHAR`  \n**Source** \u00b7 [MARC.DISPO]"
+    },
+    {
+      "direction": "description",
+      "question": "Where is the ZIP code for the customer address stored?",
+      "expected": "KNA1.PSTLZ",
+      "passed": true,
+      "answer": "**Business name** \u00b7 Customer postal code  \n**Technical field** \u00b7 `PSTLZ`  \n**Table** \u00b7 `KNA1` (General customer data)  \n**Module** \u00b7 SD  \n**Definition** \u00b7 ZIP or postal code for the customer address.  \n**Data type** \u00b7 `CHAR`  \n**Source** \u00b7 [KNA1.PSTLZ]"
+    },
+    {
+      "direction": "ambiguous",
+      "question": "NETWR",
+      "expected": "EKPO.NETWR VBAK.NETWR VBAP.NETWR",
+      "passed": true,
+      "answer": "**This field appears in multiple tables.** Choose the table that matches your business context.\n\n---\n\n**Business name** \u00b7 Purchase order item net value  \n**Technical field** \u00b7 `NETWR`  \n**Table** \u00b7 `EKPO` (Purchase order item)  \n**Module** \u00b7 MM  \n**Definition** \u00b7 Total net amount for the purchase order line in document currency.  \n**Data type** \u00b7 `CURR`  \n**Source** \u00b7 [EKPO.NETWR]\n\n---\n\n**Business name** \u00b7 Sales item net value  \n**Technical field** \u00b7 `NETWR`  \n**Table** \u00b7 `VBAP` (Sales document item)  \n**Module** \u00b7 SD  \n**Definition** \u00b7 Net amount for a single sales order line.  \n**Data type** \u00b7 `CURR`  \n**Source** \u00b7 [VBAP.NETWR]\n\n---\n\n**Business name** \u00b7 Sales order net value  \n**Technical field** \u00b7 `NETWR`  \n**Table** \u00b7 `VBAK` (Sales document header)  \n**Module** \u00b7 SD  \n**Definition** \u00b7 Total net amount of the sales document before tax.  \n**Data type** \u00b7 `CURR`  \n**Source** \u00b7 [VBAK.NETWR]"
+    },
+    {
+      "direction": "ambiguous",
+      "question": "What does MATNR mean?",
+      "expected": "MARA.MATNR MARC.MATNR MARD.MATNR EKPO.MATNR VBAP.MATNR",
+      "passed": true,
+      "answer": "**This field appears in multiple tables.** Choose the table that matches your business context.\n\n---\n\n**Business name** \u00b7 Material number  \n**Technical field** \u00b7 `MATNR`  \n**Table** \u00b7 `MARA` (General material data)  \n**Module** \u00b7 MM  \n**Definition** \u00b7 Identifies a product across plants and storage locations.  \n**Data type** \u00b7 `CHAR`  \n**Source** \u00b7 [MARA.MATNR]\n\n---\n\n**Business name** \u00b7 Ordered material number  \n**Technical field** \u00b7 `MATNR`  \n**Table** \u00b7 `EKPO` (Purchase order item)  \n**Module** \u00b7 MM  \n**Definition** \u00b7 Product identifier on the purchase order line.  \n**Data type** \u00b7 `CHAR`  \n**Source** \u00b7 [EKPO.MATNR]\n\n---\n\n**Business name** \u00b7 Inventory material number  \n**Technical field** \u00b7 `MATNR`  \n**Table** \u00b7 `MARD` (Storage location inventory)  \n**Module** \u00b7 MM  \n**Definition** \u00b7 Identifies the product counted at a storage location.  \n**Data type** \u00b7 `CHAR`  \n**Source** \u00b7 [MARD.MATNR]\n\n---\n\n**Business name** \u00b7 Plant material number  \n**Technical field** \u00b7 `MATNR`  \n**Table** \u00b7 `MARC` (Plant material planning)  \n**Module** \u00b7 MM  \n**Definition** \u00b7 Identifies the product whose planning settings apply at this plant.  \n**Data type** \u00b7 `CHAR`  \n**Source** \u00b7 [MARC.MATNR]\n\n---\n\n**Business name** \u00b7 Sold material number  \n**Technical field** \u00b7 `MATNR`  \n**Table** \u00b7 `VBAP` (Sales document item)  \n**Module** \u00b7 SD  \n**Definition** \u00b7 Product identifier on the sales order line.  \n**Data type** \u00b7 `CHAR`  \n**Source** \u00b7 [VBAP.MATNR]"
+    },
+    {
+      "direction": "ambiguous",
+      "question": "Explain WERKS",
+      "expected": "MARC.WERKS MARD.WERKS EKPO.WERKS VBAP.WERKS",
+      "passed": true,
+      "answer": "**This field appears in multiple tables.** Choose the table that matches your business context.\n\n---\n\n**Business name** \u00b7 Inventory plant  \n**Technical field** \u00b7 `WERKS`  \n**Table** \u00b7 `MARD` (Storage location inventory)  \n**Module** \u00b7 MM  \n**Definition** \u00b7 Identifies the site holding storage location stock.  \n**Data type** \u00b7 `CHAR`  \n**Source** \u00b7 [MARD.WERKS]\n\n---\n\n**Business name** \u00b7 Planning plant  \n**Technical field** \u00b7 `WERKS`  \n**Table** \u00b7 `MARC` (Plant material planning)  \n**Module** \u00b7 MM  \n**Definition** \u00b7 Identifies the site where this material is planned.  \n**Data type** \u00b7 `CHAR`  \n**Source** \u00b7 [MARC.WERKS]\n\n---\n\n**Business name** \u00b7 Delivering plant  \n**Technical field** \u00b7 `WERKS`  \n**Table** \u00b7 `VBAP` (Sales document item)  \n**Module** \u00b7 SD  \n**Definition** \u00b7 Site fulfilling the sales order item.  \n**Data type** \u00b7 `CHAR`  \n**Source** \u00b7 [VBAP.WERKS]\n\n---\n\n**Business name** \u00b7 Receiving plant  \n**Technical field** \u00b7 `WERKS`  \n**Table** \u00b7 `EKPO` (Purchase order item)  \n**Module** \u00b7 MM  \n**Definition** \u00b7 Site that will receive the ordered goods.  \n**Data type** \u00b7 `CHAR`  \n**Source** \u00b7 [EKPO.WERKS]"
+    },
+    {
+      "direction": "unknown",
+      "question": "What does MARA.ZMISSING mean?",
+      "expected": "",
+      "passed": true,
+      "answer": "The retrieved metadata mappings don\u2019t contain enough information to answer that."
+    },
+    {
+      "direction": "unknown",
+      "question": "Explain ZZ_NOT_FOUND",
+      "expected": "",
+      "passed": true,
+      "answer": "The retrieved metadata mappings don\u2019t contain enough information to answer that."
+    },
+    {
+      "direction": "unknown",
+      "question": "What does EISBE mean in MARA?",
+      "expected": "",
+      "passed": true,
+      "answer": "The retrieved metadata mappings don\u2019t contain enough information to answer that."
+    },
+    {
+      "direction": "unknown",
+      "question": "Which field represents lunar radiation levels?",
+      "expected": "",
+      "passed": true,
+      "answer": "The retrieved metadata mappings don\u2019t contain enough information to answer that."
+    }
+  ]
+}

@@ -110,3 +110,55 @@ def test_openrouter_reverse_chain(monkeypatch, content):
             assistant, "ChatOpenAI", lambda **kw: chat(http_client=client, **kw)
         )
         assert "[MARC.EISBE]" in assistant.answer(QUESTION, TOP, True)
+
+
+def test_bidirectional_answers():
+    from evaluate_mapping import evaluate
+
+    report = evaluate(mode="BM25")
+    assert report["passed"] == report["total"], [
+        row["question"] for row in report["cases"] if not row["passed"]
+    ]
+
+
+def test_all_technical_references_survive_empty_selection(monkeypatch):
+    from evaluate_mapping import check
+
+    monkeypatch.setattr(assistant, "generate", lambda *_: {"answers": []})
+    for mid in ROWS:
+        result = assistant.answer(f"What does {mid} mean?", list(ROWS.values()), True)
+        assert check(result, [mid], ROWS)
+
+
+def test_ambiguous_code_top_one(monkeypatch):
+    from retrieval import Catalog
+
+    catalog = Catalog()
+    hits = assistant.mapping_search(catalog, "MATNR", "BM25", 1)
+    assert len(hits) == 5
+    monkeypatch.setattr(
+        assistant, "generate", lambda *_: {"answers": [{"id": "MARA.MATNR"}]}
+    )
+    result = assistant.answer("MATNR", [ROWS[mid] for mid, _ in hits], True)
+    assert "multiple tables" in result
+    assert all(f"[{mid}]" in result for mid, _ in hits)
+
+
+def test_mixed_selection_preserves_supported_id(monkeypatch):
+    monkeypatch.setattr(
+        assistant,
+        "generate",
+        lambda *_: {"answers": [None, {"id": "fake"}, {"id": " marc-eisbe "}]},
+    )
+    result = assistant.answer("Which quantity cushions a supply disruption?", TOP, True)
+    assert "[MARC.EISBE]" in result and "fake" not in result
+
+
+@pytest.mark.parametrize(
+    "question", ["ZZ_UNKNOWN", "MARA.EISBE", "What does EISBE mean in MARD?"]
+)
+def test_wrong_field_cannot_be_substituted(monkeypatch, question):
+    monkeypatch.setattr(
+        assistant, "generate", lambda *_: {"answers": [{"id": "MARC.EISBE"}]}
+    )
+    assert assistant.answer(question, TOP, True) == assistant.FALLBACK

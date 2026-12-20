@@ -2,7 +2,7 @@ import os
 
 import streamlit as st
 
-from assistant import answer
+from assistant import answer, mapping_search
 from retrieval import MODES, Catalog
 
 st.set_page_config(page_title="SAP Metadata", page_icon="📖")
@@ -16,7 +16,13 @@ def load_catalog(backend):
 with st.sidebar:
     st.markdown("### Search settings")
     mode = st.radio("Retrieval strategy", MODES, index=2)
-    k = st.slider("Records to retrieve", 1, 10, 5)
+    k = st.slider(
+        "Records to retrieve",
+        1,
+        10,
+        5,
+        help="Direct code lookups include all matching tables.",
+    )
     backend = st.selectbox(
         "Vector storage",
         ["Local", "Pinecone"],
@@ -80,7 +86,7 @@ if not turns:
         [
             ("Explain MATNR", "What does MARA-MATNR mean?"),
             ("Find safety stock", "Which field represents safety stock?"),
-            ("Compare dates", "Compare BKPF-BLDAT and BKPF-BUDAT"),
+            ("Compare NETWR", "What does NETWR mean?"),
         ],
     ):
         if col.button(label, use_container_width=True):
@@ -93,7 +99,7 @@ if question and question.strip():
     stage = "retrieval"
     try:
         with st.spinner("Matching field definitions…"):
-            hits = catalog.search(question, mode, k)
+            hits = mapping_search(catalog, question, mode, k)
             stage = "generation"
             result = answer(question, [catalog.docs[mid] for mid, _ in hits], online)
     except Exception as error:  # noqa: BLE001 - avoid exposing provider payloads in the UI

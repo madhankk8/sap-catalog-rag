@@ -1,0 +1,21 @@
+direction,question,expected
+technical,What does MARA-MATNR mean?,MARA.MATNR
+technical,Explain BKPF.BUDAT,BKPF.BUDAT
+technical,What is the definition of EISBE?,MARC.EISBE
+technical,What does NETWR mean in VBAK?,VBAK.NETWR
+technical,Compare BKPF-BLDAT and BKPF-BUDAT,BKPF.BLDAT BKPF.BUDAT
+business,Which SAP field represents safety stock?,MARC.EISBE
+business,What is the technical field for material type?,MARA.MTART
+business,Customer postal code,KNA1.PSTLZ
+business,Which field maps to posting date?,BKPF.BUDAT
+description,Which field stores the buffer quantity held to protect against demand fluctuations?,MARC.EISBE
+description,Where is the quantity waiting for quality approval stored?,MARD.INSME
+description,Which field identifies the planner responsible for material replenishment?,MARC.DISPO
+description,Where is the ZIP code for the customer address stored?,KNA1.PSTLZ
+ambiguous,NETWR,EKPO.NETWR VBAK.NETWR VBAP.NETWR
+ambiguous,What does MATNR mean?,MARA.MATNR MARC.MATNR MARD.MATNR EKPO.MATNR VBAP.MATNR
+ambiguous,Explain WERKS,MARC.WERKS MARD.WERKS EKPO.WERKS VBAP.WERKS
+unknown,What does MARA.ZMISSING mean?,
+unknown,Explain ZZ_NOT_FOUND,
+unknown,What does EISBE mean in MARA?,
+unknown,Which field represents lunar radiation levels?,

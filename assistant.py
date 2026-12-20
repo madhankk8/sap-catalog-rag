@@ -8,6 +8,7 @@ from langchain_core.output_parsers import JsonOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 
+from generate import TABLES
 from retrieval import FIELDS, references, tokens
 
 logger = logging.getLogger(__name__)
@@ -26,7 +27,9 @@ PROMPT = ChatPromptTemplate.from_messages(
     select the record whose business name or definition matches the concept.
     A matching business name is sufficient for a field lookup. Copy the exact
     TABLE.FIELD identifier from the start of the record. The renderer always
-    supplies that identifier, business name, definition, entity and module.
+    supplies table, field, module, business name, definition, type and citation.
+    Match descriptions by meaning, even if the wording differs. For technical
+    questions match the exact code. Never substitute a nearby code for an unknown one.
     Return only a JSON object like {{"answers":[{{"id":"TABLE.FIELD"}}]}}.
     Only if requested, add "fields" to an answer, a list of optional display
     keys "data_type" or "example". Never put SAP codes in the fields list.
@@ -66,60 +69,138 @@ def generate(question, context):
 
 
 def render(data, fields):
-    title = f"**{data['business_name']}** [{data['table']}.{data['field']}]"
-    details = [data["module"], data["entity"]]
-    if "data_type" in fields:
-        details.append(f"Type {data['data_type']}")
+    mid = f"{data['table']}.{data['field']}"
+    lines = [
+        f"**Business name** · {data['business_name']}",
+        f"**Technical field** · `{data['field']}`",
+        f"**Table** · `{data['table']}` ({data['entity']})",
+        f"**Module** · {data['module']}",
+        f"**Definition** · {data['definition']}",
+        f"**Data type** · `{data['data_type']}`",
+        f"**Source** · [{mid}]",
+    ]
     if "example" in fields:
-        details.append(f"Synthetic example `{data['example']}`")
-    return f"{title}  \n{data['definition']}  \n" + " · ".join(details)
+        lines.append(f"**Synthetic example** · `{data['example']}`")
+    return "  \n".join(lines)
 
 
-def local_items(question, records, requested):
-    words = set(tokens(question))
-    filler = {
-        "what",
-        "does",
-        "mean",
-        "is",
-        "the",
-        "of",
-        "for",
-        "which",
-        "field",
-        "represents",
-        "business",
-        "meaning",
-        "show",
-        "me",
-        "find",
-        "explain",
-        "compare",
-        "and",
-        "in",
-        "sap",
-        "data",
-        "type",
-        "example",
-        "definition",
-        "technical",
-        "name",
-        "map",
-        "to",
-        "where",
-        "stored",
-    }
-    terms = words - filler
-    items = []
-    for mid, row in records.items():
-        if requested:
-            match = mid in requested and terms <= set(tokens(" ".join(requested)))
-        else:
-            name = set(tokens(row["business_name"])) - filler
-            match = terms == {row["field"].lower()} or (terms and terms == name)
-        if match:
-            items.append({"id": mid, "fields": ["definition", "data_type", "example"]})
-    return items
+# Only resolve direct dictionary questions. Extra terms such as "warranty"
+# must not be silently stripped from a qualified field request.
+CODE_WORDS = {
+    "what",
+    "which",
+    "is",
+    "are",
+    "does",
+    "do",
+    "the",
+    "a",
+    "an",
+    "of",
+    "for",
+    "in",
+    "on",
+    "from",
+    "to",
+    "and",
+    "or",
+    "mean",
+    "means",
+    "meaning",
+    "represent",
+    "represents",
+    "stand",
+    "business",
+    "name",
+    "definition",
+    "technical",
+    "sap",
+    "field",
+    "fields",
+    "code",
+    "table",
+    "tables",
+    "module",
+    "type",
+    "data",
+    "example",
+    "show",
+    "me",
+    "find",
+    "explain",
+    "describe",
+    "compare",
+    "map",
+    "give",
+    "please",
+    "across",
+    "different",
+    "multiple",
+    "various",
+    "all",
+    "list",
+    "where",
+    "used",
+    "details",
+    "tell",
+    "about",
+    "translate",
+    "into",
+}
+
+
+def technical_ids(question, records):
+    """None means a free-text question. An empty set means an unknown code."""
+    words = {w.upper() for w in tokens(question) if w not in CODE_WORDS}
+    tables = words & TABLES
+    codes = words - tables
+    requested = references(question)
+    if requested:
+        if not requested <= records.keys():
+            return set()
+        if words == {part for mid in requested for part in mid.split(".")}:
+            return requested
+        return None
+    known = {r["field"] for r in records.values()}
+    if codes and codes <= known:
+        matches = {
+            mid
+            for mid, row in records.items()
+            if row["field"] in codes and (not tables or row["table"] in tables)
+        }
+        if tables and {records[mid]["table"] for mid in matches} != tables:
+            return set()
+        return matches
+    # Explicit unknown technical identifiers cannot be inferred from similar rows.
+    explicit = any(
+        re.fullmatch(r"[A-Z][A-Z0-9_]{2,}", word)
+        and word in codes
+        and word not in known
+        and word not in {"MRP", "ZIP", "SAP"}
+        for word in re.findall(r"\b\w+\b", question)
+    )
+    if any("_" in c for c in codes - known):
+        return set()
+    if explicit and (
+        len(codes) == 1 or any(c.startswith(("Z", "Y")) or "_" in c for c in codes)
+    ):
+        return set()
+    return None
+
+
+def mapping_search(catalog, question, mode, k):
+    """Keep all exact table variants even when the UI's top-k is smaller."""
+    records = {mid: doc.metadata for mid, doc in catalog.docs.items()}
+    exact = exact_mapping(question, records)
+    ids = {exact} if exact else technical_ids(question, records)
+    if ids == set():
+        return []
+    hits = catalog.search(question, mode, max(k, len(ids or ())))
+    if not ids:
+        return hits
+    if not ids <= {mid for mid, _ in hits}:
+        hits = catalog.search(question, mode, len(records))
+    return [(mid, score) for mid, score in hits if mid in ids]
 
 
 # Strip only complete lookup phrases. Removing arbitrary words could collapse
@@ -144,22 +225,68 @@ def exact_mapping(question, records):
     return matches[0] if len(matches) == 1 else None
 
 
+def description_match(question, records):
+    """Require full informative word coverage in one retrieved definition."""
+    ignore = CODE_WORDS | {
+        "how",
+        "can",
+        "i",
+        "that",
+        "this",
+        "holds",
+        "stores",
+        "stored",
+        "identifies",
+        "by",
+        "with",
+        "at",
+        "as",
+        "it",
+        "its",
+    }
+
+    def concepts(text):
+        return {
+            w.removesuffix("s") if len(w) > 4 else w
+            for w in tokens(text)
+            if w not in ignore
+        }
+
+    terms = concepts(question)
+    if len(terms) < 2:
+        return None
+    matches = [
+        mid
+        for mid, row in records.items()
+        if terms <= concepts(row["business_name"] + " " + row["definition"])
+    ]
+    return matches[0] if len(matches) == 1 else None
+
+
 def validated_items(items, records):
     if not isinstance(items, list) or not items:
         return {}
     selected = {}
     for item in items:
         if not isinstance(item, dict):
-            return {}
+            continue
         mid = item.get("id")
-        fields = item.get("fields", [])
+        if isinstance(mid, str):
+            mid = mid.strip().upper().replace("-", ".")
+        fields = item.get("fields") or []
+        if isinstance(fields, str):
+            fields = [fields]
+        # Field codes are sometimes echoed as display keys. They are already
+        # rendered from the cited row and need no separate display instruction.
+        if isinstance(mid, str) and mid in records and isinstance(fields, list):
+            fields = [key for key in fields if key not in (mid, records[mid]["field"])]
         if (
             not isinstance(mid, str)
             or mid not in records
             or not isinstance(fields, list)
             or any(k not in FIELDS for k in fields)
         ):
-            return {}
+            continue
         selected[mid] = fields
     return selected
 
@@ -169,7 +296,16 @@ def answer(question, docs, online=False):
     requested = references(question)
     if not records or not requested <= records.keys():
         return FALLBACK
-    exact = None if requested else exact_mapping(question, records)
+    exact = exact_mapping(question, records)
+    direct = technical_ids(question, records) if not exact else {exact}
+    if direct == set():
+        return FALLBACK
+    if direct is None and not requested:
+        tables = {word.upper() for word in tokens(question)} & TABLES
+        if tables:
+            records = {m: r for m, r in records.items() if r["table"] in tables}
+            if not records:
+                return FALLBACK
     if online:
         from langchain_core.exceptions import OutputParserException
 
@@ -180,14 +316,21 @@ def answer(question, docs, online=False):
             result = None
         items = result.get("answers") if isinstance(result, dict) else None
     else:
-        items = local_items(question, records, requested)
+        items = []
 
     selected = validated_items(items, records)
-    if exact and set(selected) != {exact}:
-        logger.info("Using unique retrieved business name after selection mismatch")
-        selected = {exact: []}
+    if direct:
+        selected = {mid: selected.get(mid, []) for mid in records if mid in direct}
+    elif not selected and not requested:
+        match = description_match(question, records)
+        if match:
+            selected = {match: []}
     if not selected or (requested and requested != selected.keys()):
-        if items != []:
-            logger.warning("Invalid metadata selection or missing requested reference")
         return FALLBACK
-    return "\n\n".join(render(records[mid], fields) for mid, fields in selected.items())
+    parts = [render(records[mid], fields) for mid, fields in selected.items()]
+    if len(parts) > 1 and len({records[mid]["field"] for mid in selected}) == 1:
+        parts.insert(
+            0,
+            "**This field appears in multiple tables.** Choose the table that matches your business context.",
+        )
+    return "\n\n---\n\n".join(parts)
