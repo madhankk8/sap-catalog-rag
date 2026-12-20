@@ -228,3 +228,5 @@ __marimo__/
 
 # Local hosted evaluation output
 evaluation-live.json*
+evaluation-pinecone.json*
+evaluation-live-summary.json*

@@ -109,3 +109,27 @@ The smoke command prints setting sources, recognized region, SDK versions, recor
 - **Recording** · A trace ID can exist for an unsampled span. Check the recorded flag, SDK tracing switch, sample rate and OpenTelemetry sampler.
 - **Export** · The smoke process observes the SDK's HTTP POST during the query and flush. A 2xx indicates HTTP acceptance. A returned flush alone cannot prove receipt. No observed POST warrants checking the recording flag, exporter transport and endpoint.
 - **Read-back** · The check allows time for indexing and tries the v2 observations endpoint when necessary. A 404 may be transient. For 401 or 403 verify project access, region and gateway policy. For 429 wait for quota to recover and use the existing ID. Authentication, permission and rate-limit failures stop polling. The v2 check requires matching trace IDs and the expected observations.
+
+## Consolidated hosted evaluation
+
+Run from the repository root in PowerShell with your installed Python. The live evaluation may incur service charges. The commands save the retrieval output only after successful execution and check for a fresh live report, since the answer evaluator also returns a nonzero exit code when individual cases fail.
+
+```powershell
+$env:TRACE_LANGFUSE = "true"
+$ranking = python evaluate.py --backend Pinecone --k 5
+if ($LASTEXITCODE -ne 0) { throw "Retrieval evaluation failed" }
+$ranking | Set-Content -Encoding UTF8 -Path evaluation-pinecone.json
+
+$previous = (Get-Item evaluation-live.json -ErrorAction SilentlyContinue).LastWriteTimeUtc
+python evaluate_mapping.py --backend Pinecone --online --save
+if (!(Test-Path evaluation-live.json) -or (Get-Item evaluation-live.json).LastWriteTimeUtc -eq $previous) {
+    throw "No new live report was saved"
+}
+
+python summarize_sap.py
+if ($LASTEXITCODE -ne 0) { throw "Summary failed" }
+```
+
+The summary reads the three strategies from `evaluation-pinecone.json` and the 20 final answers from `evaluation-live.json`. It verifies the namespace, model revision, settings and question sets. `evaluation-live-summary.json` includes pass rates by direction, exact citation matches on answerable cases, timing, token counts and Langfuse-reported costs. Cost and token sums cover only available measurements. Compare coverage counts with model calls before quoting totals. Rerun `python summarize_sap.py` to refresh costs after trace indexing without generating new answers.
+
+These three files stay local. Streamlit reads the live answer report directly. The retrieval chart remains the local benchmark. Use the consolidated JSON for the hosted comparison.
