@@ -4,7 +4,7 @@
 
 An analyst asks for “safety stock.” A developer needs the precise field to use in a report. SAP Metadata Mapper connects the two with **[MARC.EISBE]**, its definition, data type and source record. It also translates a technical identifier back into business language.
 
-[Project summary for Google Docs](docs/Week-2-Summary.docx) · [Five-minute demo](docs/demo-script.md) · [Hosted benchmark](docs/hosted-benchmark.json) · [Screenshot guide](docs/screenshots/README.md)
+[Project summary · DOCX](docs/Week-2-Summary.docx) · [Markdown](docs/Week-2-Summary.md) · [Five-minute demo](docs/demo-script.md) · [Hosted benchmark](docs/hosted-benchmark.json) · [Screenshot guide](docs/screenshots/README.md)
 
 ![Local Metadata Assistant showing the four example questions and the retrieval settings](docs/screenshots/01-metadata-assistant.png)
 
