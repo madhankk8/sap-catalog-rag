@@ -3,9 +3,12 @@
 import argparse
 import csv
 import json
+import os
 import re
+from datetime import UTC, datetime
 
-from assistant import FALLBACK, answer, mapping_search
+from assistant import FALLBACK
+from pipeline import run_query
 from retrieval import PATH, Catalog
 
 
@@ -48,12 +51,36 @@ def evaluate(backend="Local", mode="Hybrid", k=5, online=False):
     rows = []
     for case in cases():
         question = case["question"]
-        hits = mapping_search(catalog, question, mode, k)
-        docs = {mid: catalog.docs[mid] for mid, _ in hits}
-        result = answer(question, list(docs.values()), online)
-        passed = check(result, case["expected"].split(), docs)
-        rows.append({**case, "passed": passed, "answer": result})
+        stats = {}
+        try:
+            hits, result = run_query(catalog, question, mode, k, online, stats)
+            docs = {mid: catalog.docs[mid] for mid, _ in hits}
+            passed = check(result, case["expected"].split(), docs)
+            rows.append(
+                {
+                    **case,
+                    "passed": passed,
+                    "answer": result,
+                    "stats": stats,
+                    "retrieved": list(docs),
+                }
+            )
+        except Exception as exc:  # noqa: BLE001 - only record error classes
+            rows.append(
+                {
+                    **case,
+                    "passed": False,
+                    "answer": "",
+                    "stats": stats,
+                    "error": type(exc).__name__,
+                }
+            )
     return {
+        "measured_at": datetime.now(UTC).isoformat(),
+        "namespace": catalog.namespace,
+        "model": os.getenv("OPENROUTER_MODEL", "openai/gpt-4o-mini")
+        if online
+        else None,
         "backend": backend,
         "mode": mode,
         "k": k,
@@ -70,7 +97,27 @@ if __name__ == "__main__":
     parser.add_argument(
         "--online", action="store_true", help="Call OpenRouter for generation"
     )
+    parser.add_argument(
+        "--save",
+        action="store_true",
+        help="Save this hosted run for the Streamlit evaluation page",
+    )
     args = parser.parse_args()
+    if args.save and not (args.online and args.backend == "Pinecone"):
+        parser.error("--save requires --backend Pinecone --online")
+    if args.online and not os.getenv("OPENROUTER_API_KEY"):
+        parser.error("Missing OpenRouter configuration")
+    if args.backend == "Pinecone" and not os.getenv("PINECONE_API_KEY"):
+        parser.error("Missing Pinecone configuration")
     report = evaluate(backend=args.backend, online=args.online)
-    print(json.dumps(report, indent=2))
+    if args.save:
+        output = PATH.parents[1] / "evaluation-live.json"
+        temp = output.with_suffix(".json.tmp")
+        temp.write_text(json.dumps(report, indent=2), encoding="utf8")
+        temp.replace(output)
+        print(
+            f"Saved {report['passed']}/{report['total']} passing cases to {output.name}"
+        )
+    else:
+        print(json.dumps(report, indent=2))
     raise SystemExit(report["passed"] != report["total"])

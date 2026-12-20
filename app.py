@@ -2,8 +2,9 @@ import os
 
 import streamlit as st
 
-from assistant import answer, mapping_search
+from pipeline import run_query
 from retrieval import MODES, Catalog
+from tracing import enabled
 
 st.set_page_config(page_title="SAP Metadata", page_icon="📖")
 
@@ -36,12 +37,15 @@ with st.sidebar:
     )
     if online:
         st.caption("OpenRouter receives your question and retrieved records.")
-        if os.getenv("TRACE_LANGFUSE", "").lower() == "true":
-            st.caption("Langfuse tracing enabled.")
+
     else:
         st.info(
             "Local lookup · Enter a field such as MARA-MATNR or a business name such as Safety stock. "
             "Add an OpenRouter key for natural language answers."
+        )
+    if enabled():
+        st.caption(
+            "Langfuse tracing requested · includes questions, retrieved IDs and answers."
         )
     if st.button("Clear conversation", use_container_width=True):
         st.session_state.turns = []
@@ -64,6 +68,13 @@ def display(turn):
     with st.chat_message("assistant"):
         st.markdown(turn["answer"])
         st.caption(turn["label"])
+        stats = turn.get("stats", {})
+        if stats.get("trace_warning"):
+            st.warning(
+                "Tracing unavailable. Check Langfuse settings and run smoke_trace.py."
+            )
+        if stats.get("trace_id"):
+            st.caption(f"Trace ID · {stats['trace_id']}")
         with st.expander(f"Inspect sources ({len(turn['hits'])})"):
             for rank, (mid, score) in enumerate(turn["hits"], 1):
                 row = catalog.docs[mid].metadata
@@ -96,22 +107,29 @@ if question and question.strip():
     if mode != "BM25" and backend == "Pinecone" and not os.getenv("PINECONE_API_KEY"):
         st.warning("Configure Pinecone and run ingestion, or choose Local.")
         st.stop()
-    stage = "retrieval"
+    stats = {}
     try:
         with st.spinner("Matching field definitions…"):
-            hits = mapping_search(catalog, question, mode, k)
-            stage = "generation"
-            result = answer(question, [catalog.docs[mid] for mid, _ in hits], online)
+            hits, result = run_query(catalog, question, mode, k, online, stats)
     except Exception as error:  # noqa: BLE001 - avoid exposing provider payloads in the UI
         st.error(
-            f"Could not complete {stage} ({type(error).__name__}). "
+            f"Could not complete {stats.get('error_stage', 'query')} ({type(error).__name__}). "
             "Check model access, service settings and ingestion. "
             "For offline lookup use BM25 with generation off."
         )
     else:
         label = mode + (f" · {backend}" if mode != "BM25" else "")
         label += " · OpenRouter" if online else " · Local lookup"
+        label += f" · {stats['latency_ms']:.0f} ms"
+        if "total_tokens" in stats:
+            label += f" · {stats['total_tokens']} tokens"
         turns.append(
-            {"question": question, "answer": result, "hits": hits, "label": label}
+            {
+                "question": question,
+                "answer": result,
+                "hits": hits,
+                "label": label,
+                "stats": stats,
+            }
         )
         st.rerun()

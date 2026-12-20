@@ -30,7 +30,7 @@ if ($LASTEXITCODE) { throw "Metadata ingestion failed" }
 
 Expect 100 upserts in `sap-metadata-v1-849ffc95369ddfaf`. Select **Pinecone**, **Hybrid** and **Generate with OpenRouter**. Try **Compare NETWR** and expand the sources. A question about live stock levels should receive an insufficient-information response.
 
-The app reads the repository's ignored `.env` without overriding existing process variables. Keep your current Pinecone and OpenRouter credentials. The default OpenRouter model is `openai/gpt-4o-mini`. An override must support JSON object responses. Existing Langfuse settings continue to work via `TRACE_LANGFUSE=true`, both Langfuse keys and the configured base URL. See [.env.example](.env.example) for variable names. Never commit credentials. Pinecone receives vectors and metadata. OpenRouter receives questions and retrieved mappings. Optional Langfuse tracing records generation prompts and responses. Service charges may apply.
+The app reads the repository's ignored `.env` without overriding existing process variables. Keep your current Pinecone and OpenRouter credentials. The default OpenRouter model is `openai/gpt-4o-mini`. An override must support JSON object responses. Existing Langfuse settings continue to work via `TRACE_LANGFUSE=true`, both Langfuse keys and the configured base URL. See [.env.example](.env.example) for variable names. Never commit credentials. Pinecone receives vectors and metadata. OpenRouter receives questions and retrieved mappings. Optional Langfuse tracing records the full query flow including generation prompts and responses. Service charges may apply.
 
 ## How the mapping works
 
@@ -65,3 +65,30 @@ Ask **What does MARA-MATNR mean?** to translate a technical identifier. Try **Wh
 A bare code such as NETWR returns separate definitions for each matching table. Direct lookups can expand beyond the top-k setting to avoid hiding another table. Use VBAK.NETWR to narrow the lookup. Unknown codes and unsupported combinations such as MARA.EISBE return the insufficient-information message.
 
 The [20 answer cases](data/mapping_questions.csv) check the final citations and displayed values for technical queries, business names, descriptions, ambiguous codes and unknowns. Run the local check with `python evaluate_mapping.py`. The [saved results](evaluation-mapping.json) use local Hybrid search with generation off. The local description matcher requires a unique match on informative words. OpenRouter handles broader paraphrases. To evaluate hosted generation run `python evaluate_mapping.py --backend Pinecone --online` after configuring the services. This makes billable requests. A nonzero exit status indicates a failed case or execution error.
+
+## Verify Langfuse delivery
+
+The mapper uses Langfuse Python SDK 3.15.x and the v3 LangChain callback API. Stop Streamlit with Ctrl+C and run these commands in the repository root after pulling changes. Leave your existing ignored `.env` in place.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe smoke_trace.py
+.\.venv\Scripts\python.exe smoke_trace.py --online
+```
+
+The first check requires only Langfuse and uses local BM25 with a synthetic question. The second sends the same question through Pinecone, MiniLM and OpenRouter and may incur charges. Both authenticate, finish the root trace, flush the SDK queue and poll Langfuse for the trace ID. The online check also requires a model generation observation. A visible ID in Streamlit alone does not confirm receipt.
+
+In the project associated with your API keys, open Traces and look for `sap-metadata-smoke` or `sap-metadata-mapper`. Clear time and environment filters if necessary. If authentication works but read-back fails, verify the region-specific base URL, project read access and outbound HTTPS access to `/api/public/otel/v1/traces`. Check whether `LANGFUSE_TRACING_ENABLED=false` disables the SDK or a sample rate below 1 omits some requests. Existing process variables take precedence over the file. Restart Streamlit after environment changes.
+
+With `TRACE_LANGFUSE=true`, each question creates a root trace with retrieval and generation observations. LangChain attaches model calls beneath generation and records provider-reported usage. Early fallbacks can legitimately have no model call. Timings cover processing before the final flush. Trace data includes synthetic questions, source IDs, scores, retrieved prompt content, model responses and final answers. Use only non-sensitive inputs. Exceptions are reported by class. Telemetry setup or export failures should leave the mapper usable.
+
+## Run the live answer evaluation and dashboard
+
+```powershell
+.\.venv\Scripts\python.exe evaluate_mapping.py --backend Pinecone --online --save
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Open **Evaluation** in the sidebar. The first command runs the same pipeline as the chat for 20 questions and saves the latest hosted result in the ignored file `evaluation-live.json`. It can make billable calls. A failed case or service error produces a nonzero exit status and remains visible in the report. The page reads saved reports without making provider calls. Rerun the command and refresh to update it.
+
+The dashboard separates local and hosted runs. It shows exact citation and metadata checks on the final rendered answers, execution errors, median latency and reported token counts. It also shows the separate 15-question local retrieval comparison. Token usage is unavailable when no counts are returned. The final-answer checks include deterministic recovery, so they measure the application as a whole.

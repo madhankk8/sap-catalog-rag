@@ -43,7 +43,7 @@ PROMPT = ChatPromptTemplate.from_messages(
 )
 
 
-def generate(question, context):
+def generate(question, context, handlers=None):
     model = ChatOpenAI(
         model=os.getenv("OPENROUTER_MODEL", "openai/gpt-4o-mini"),
         api_key=os.environ["OPENROUTER_API_KEY"],
@@ -52,11 +52,6 @@ def generate(question, context):
         timeout=30,
         max_retries=1,
     )
-    callbacks = []
-    if os.getenv("TRACE_LANGFUSE", "").lower() == "true":
-        from langfuse.langchain import CallbackHandler
-
-        callbacks.append(CallbackHandler())
     chain = (
         PROMPT
         | model.bind(response_format={"type": "json_object"})
@@ -64,7 +59,7 @@ def generate(question, context):
     )
     return chain.invoke(
         {"question": question, "context": context},
-        config={"callbacks": callbacks, "run_name": "metadata-answer"},
+        config={"callbacks": handlers or [], "run_name": "metadata-answer"},
     )
 
 
@@ -291,7 +286,7 @@ def validated_items(items, records):
     return selected
 
 
-def answer(question, docs, online=False):
+def answer(question, docs, online=False, *, handlers=None):
     records = {d.id: d.metadata for d in docs}
     requested = references(question)
     if not records or not requested <= records.keys():
@@ -310,7 +305,12 @@ def answer(question, docs, online=False):
         from langchain_core.exceptions import OutputParserException
 
         try:
-            result = generate(question, "\n\n".join(d.page_content for d in docs))
+            context = "\n\n".join(d.page_content for d in docs)
+            result = (
+                generate(question, context, handlers)
+                if handlers
+                else generate(question, context)
+            )
         except OutputParserException:
             logger.warning("Metadata generation returned unparseable JSON")
             result = None
