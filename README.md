@@ -7,7 +7,7 @@ Look up an SAP field by business name or enter a field code to see its definitio
 With Git and Python 3.12 installed, open PowerShell and run the following commands.
 
 ```powershell
-git clone --branch feature/week2-catalog-assistant https://github.com/madhankk8/sap-catalog-rag.git
+git clone --branch main https://github.com/madhankk8/sap-catalog-rag.git
 Set-Location sap-catalog-rag
 python -m pip install -r requirements.txt
 python -m streamlit run app.py

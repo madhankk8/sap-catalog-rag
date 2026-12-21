@@ -3,7 +3,7 @@
 Use **Python 3.12**, Git and PowerShell. The examples use the current Python installation. For a fresh checkout, run the following commands in the parent folder.
 
 ```powershell
-git clone --branch feature/week2-catalog-assistant https://github.com/madhankk8/sap-catalog-rag.git
+git clone --branch main https://github.com/madhankk8/sap-catalog-rag.git
 Set-Location sap-catalog-rag
 python --version
 python -m pip install -r requirements.txt
@@ -11,7 +11,7 @@ python -m pytest -q
 python -m streamlit run app.py
 ```
 
-Open [localhost:8501](http://localhost:8501). If you already have the branch, run `git pull --ff-only origin feature/week2-catalog-assistant` from that branch instead of cloning. Stop Streamlit with Ctrl+C before changing configuration.
+Open [localhost:8501](http://localhost:8501). For an existing checkout, run `git switch main` and then `git pull --ff-only origin main` instead of cloning. Stop Streamlit with Ctrl+C before changing configuration.
 
 **Local demo.** Choose Local and turn off OpenRouter. BM25 works without downloading the embedding model. Dense and Hybrid download the public model on first use. Try the four example buttons, using Clear conversation between examples. The sidebar switches between Metadata Assistant and Evaluation Dashboard.
 

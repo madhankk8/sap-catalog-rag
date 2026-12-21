@@ -29,4 +29,4 @@ User-provided measurements from December 20, 2026, cross-checked against the hos
 
 Langfuse showed retrieval, model execution and individual costs. Aggregate LLM cost is N/A because the cost API returned HTTP 410 with coverage of 0/17 calls. The small curated suite cannot establish production accuracy. My next step is a larger, independently labeled test set with release-specific definitions and harder ambiguities.
 
-[GitHub · madhankk8/sap-catalog-rag · feature/week2-catalog-assistant](https://github.com/madhankk8/sap-catalog-rag/tree/feature/week2-catalog-assistant)
+[GitHub · madhankk8/sap-catalog-rag · main](https://github.com/madhankk8/sap-catalog-rag/tree/main)
